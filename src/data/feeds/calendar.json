@@ -1,0 +1,8 @@
+{
+  "source": "google-calendar",
+  "state": "disconnected",
+  "items": [],
+  "lastAttempt": null,
+  "lastSuccess": null,
+  "message": "Not connected: no public shows calendar ID and API key configured."
+}

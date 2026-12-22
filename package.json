@@ -1,0 +1,27 @@
+{
+  "name": "hype-creek-band",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "assets": "python3 scripts/build-assets.py",
+    "build": "astro build && node scripts/postbuild.mjs",
+    "preview": "astro preview --host 127.0.0.1 --port 4325",
+    "test": "npm run test:unit && npm run test:dist && npm run test:e2e",
+    "test:dist": "node scripts/check-dist.mjs",
+    "check": "npm run build && npm test",
+    "feeds": "node scripts/refresh-feeds.mjs",
+    "test:unit": "node --test tests/unit/*.test.ts",
+    "test:e2e": "playwright test",
+    "qa:screens": "node scripts/qa-capture.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/big-shoulders-display": "^5.3.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

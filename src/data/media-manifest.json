@@ -1,0 +1,202 @@
+{
+ "stage-red": {
+  "source": "hypecreekband5.jpg",
+  "w": 1440,
+  "h": 960,
+  "files": [
+   {
+    "w": 640,
+    "file": "stage-red-640.webp",
+    "bytes": 12376
+   },
+   {
+    "w": 1200,
+    "file": "stage-red-1200.webp",
+    "bytes": 32468
+   }
+  ]
+ },
+ "stage-blue": {
+  "source": "DSC07127-scaled.jpg",
+  "w": 2560,
+  "h": 1705,
+  "files": [
+   {
+    "w": 640,
+    "file": "stage-blue-640.webp",
+    "bytes": 38758
+   },
+   {
+    "w": 1200,
+    "file": "stage-blue-1200.webp",
+    "bytes": 89440
+   },
+   {
+    "w": 1920,
+    "file": "stage-blue-1920.webp",
+    "bytes": 158942
+   }
+  ]
+ },
+ "crowd-screen": {
+  "source": "IMG_4860.jpeg",
+  "w": 2048,
+  "h": 1536,
+  "files": [
+   {
+    "w": 640,
+    "file": "crowd-screen-640.webp",
+    "bytes": 31488
+   },
+   {
+    "w": 1200,
+    "file": "crowd-screen-1200.webp",
+    "bytes": 81580
+   },
+   {
+    "w": 1920,
+    "file": "crowd-screen-1920.webp",
+    "bytes": 151156
+   }
+  ]
+ },
+ "portrait-guitar": {
+  "source": "hypecreekband3.jpg",
+  "w": 1277,
+  "h": 1593,
+  "files": [
+   {
+    "w": 480,
+    "file": "portrait-guitar-480.webp",
+    "bytes": 17058
+   },
+   {
+    "w": 900,
+    "file": "portrait-guitar-900.webp",
+    "bytes": 32636
+   }
+  ]
+ },
+ "wedding-stage": {
+  "source": "Poinsett_Club_Wedding_KAH-1253.jpg",
+  "w": 2304,
+  "h": 1536,
+  "files": [
+   {
+    "w": 640,
+    "file": "wedding-stage-640.webp",
+    "bytes": 31288
+   },
+   {
+    "w": 1200,
+    "file": "wedding-stage-1200.webp",
+    "bytes": 87224
+   }
+  ]
+ },
+ "live-bass": {
+  "source": "band-supplied photo (01-stage-bass.jpg)",
+  "w": 720,
+  "h": 1086,
+  "files": [
+   {
+    "w": 480,
+    "file": "live-bass-480.webp",
+    "bytes": 26158
+   },
+   {
+    "w": 720,
+    "file": "live-bass-720.webp",
+    "bytes": 48390
+   }
+  ]
+ },
+ "live-drums": {
+  "source": "band-supplied photo (02-drummer-live.jpg)",
+  "w": 2048,
+  "h": 1536,
+  "files": [
+   {
+    "w": 640,
+    "file": "live-drums-640.webp",
+    "bytes": 22432
+   },
+   {
+    "w": 1200,
+    "file": "live-drums-1200.webp",
+    "bytes": 56784
+   },
+   {
+    "w": 1920,
+    "file": "live-drums-1920.webp",
+    "bytes": 120624
+   }
+  ]
+ },
+ "stage-mono": {
+  "source": "band-supplied photo (03-band-monochrome.jpg)",
+  "w": 4000,
+  "h": 1868,
+  "files": [
+   {
+    "w": 960,
+    "file": "stage-mono-960.webp",
+    "bytes": 31540
+   },
+   {
+    "w": 1600,
+    "file": "stage-mono-1600.webp",
+    "bytes": 71250
+   },
+   {
+    "w": 2560,
+    "file": "stage-mono-2560.webp",
+    "bytes": 180730
+   }
+  ]
+ },
+ "stage-blue-wide": {
+  "source": "band-supplied photo (04-band-blue-stage.jpg)",
+  "w": 6660,
+  "h": 4436,
+  "files": [
+   {
+    "w": 640,
+    "file": "stage-blue-wide-640.webp",
+    "bytes": 39260
+   },
+   {
+    "w": 1200,
+    "file": "stage-blue-wide-1200.webp",
+    "bytes": 91954
+   },
+   {
+    "w": 1920,
+    "file": "stage-blue-wide-1920.webp",
+    "bytes": 166994
+   },
+   {
+    "w": 2560,
+    "file": "stage-blue-wide-2560.webp",
+    "bytes": 247790
+   }
+  ]
+ },
+ "wordmark-hype": {
+  "w": 1392,
+  "h": 397
+ },
+ "wordmark-creek": {
+  "w": 1384,
+  "h": 314
+ },
+ "wordmark": {
+  "source": "Untitled-design-14.png (keyed to alpha)",
+  "w": 2869,
+  "h": 1496
+ },
+ "reel": {
+  "source": "https://hypecreekband.com/wp-content/uploads/2025/03/HCwebsitereel.mp4 (media id 409)",
+  "cut": "4 x 4.5s segments at 4s, 24s, 52s, 140s; audio removed"
+ }
+}

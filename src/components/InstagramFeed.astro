@@ -1,0 +1,73 @@
+---
+import feed from '../data/feeds/instagram.json';
+import curated from '../data/feeds/instagram-curated.json';
+import Icon from './Icon.astro';
+import type { FeedSnapshot } from '../lib/feeds/types';
+import type { IgPost } from '../lib/feeds/instagram';
+import { socials } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const snap = feed as FeedSnapshot<IgPost>;
+const ig = socials.find((s) => s.name === 'Instagram')!;
+const liveish = (snap.state === 'live' || snap.state === 'stale') && snap.items.length > 0;
+type Card = { permalink: string; caption: string; image: string | null; when: string | null };
+const curatedItems = (curated.items as { permalink: string; caption?: string; image?: string }[])
+  .filter((c) => /^https:\/\/(www\.)?instagram\.com\//.test(c.permalink));
+const cards: Card[] = liveish
+  ? snap.items.slice(0, 6).map((p) => ({ permalink: p.permalink, caption: p.caption, image: p.localImage ? base + p.localImage : null, when: p.timestamp || null }))
+  : curatedItems.slice(0, 6).map((c) => ({ permalink: c.permalink, caption: c.caption || '', image: c.image ? base + c.image : null, when: null }));
+const state = liveish ? snap.state : cards.length ? 'curated' : snap.state;
+const statusText: Record<string, string> = {
+  live: 'Live from Instagram',
+  stale: 'Showing last successful Instagram update',
+  curated: 'Curated picks · live feed not connected',
+  error: 'Instagram refresh failed',
+  disconnected: 'Instagram feed connection pending',
+};
+---
+<div class="ig" data-feed="instagram" data-state={state} data-last-success={snap.lastSuccess ?? ''}>
+  <div class="ig__status">
+    <span class="status" data-state={state} data-feed-status>{statusText[state]}</span>
+    {liveish && snap.lastSuccess && (
+      <span class="label">Updated <time datetime={snap.lastSuccess} data-rel>{new Date(snap.lastSuccess).toUTCString().slice(5, 22)} UTC</time></span>
+    )}
+  </div>
+
+  {cards.length > 0 ? (
+    <ul class="ig__reel" role="list">
+      {cards.map((c) => (
+        <li>
+          <a class="ig__post" href={c.permalink} target="_blank" rel="noopener">
+            <span class="frame"><span class="frame__media" style="--ar: 4 / 5">
+              {c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" width="640" height="800" /> : <span class="ig__noimg display">View post</span>}
+            </span></span>
+            <span class="ig__cap">{c.caption || 'Post on Instagram'}</span>
+            <span class="label">
+              {c.when && <time datetime={c.when}>{new Date(c.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time>}
+              View on Instagram <span class="sr-only">(opens in a new tab)</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="ig__pending">
+      <p>Latest posts will show up here from the band’s own Instagram account once it’s connected through Instagram’s official API. Nothing on this page is pulled from a logged-in session.</p>
+      <a class="btn btn--ghost" href={ig.href} target="_blank" rel="noopener">See {ig.handle} on Instagram <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+  )}
+</div>
+
+<style>
+  .ig { display: grid; gap: 1.5rem; }
+  .ig__status { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+  .ig__reel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+  .ig__post { display: grid; gap: 0.6rem; text-decoration: none; }
+  .ig__post .frame { display: block; }
+  .ig__post img { transition: transform 600ms var(--ease-out); }
+  .ig__post:hover img { transform: scale(1.03); }
+  .ig__cap { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ig__noimg { display: grid; place-items: center; height: 100%; font-size: var(--step-2); color: var(--ink-3); }
+  .ig__pending { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.5rem 0; display: grid; gap: 1rem; justify-items: start; }
+  .ig__pending p { margin: 0; color: var(--ink-2); }
+</style>

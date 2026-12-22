@@ -9,6 +9,9 @@ test-results/
 # Local-only research, original source media, and operational notes
 /research/
 /assets/source/
+/assets/simon-imessage/
+/assets/curated-stills/
+/.impeccable/
 /docs/internal/
 /docs/receipts/
 

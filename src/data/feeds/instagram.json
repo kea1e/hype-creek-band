@@ -1,0 +1,8 @@
+{
+  "source": "instagram",
+  "state": "disconnected",
+  "items": [],
+  "lastAttempt": null,
+  "lastSuccess": null,
+  "message": "Not connected: no Instagram professional-account token configured."
+}

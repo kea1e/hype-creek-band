@@ -1,0 +1,4 @@
+{
+  "note": "Curated fallback shown only when the live Instagram feed is not connected. Add approved posts as {\"permalink\": \"https://www.instagram.com/p/...\", \"caption\": \"...\", \"image\": \"media/<approved-still>.webp\"}. Never paste Instagram CDN URLs.",
+  "items": []
+}

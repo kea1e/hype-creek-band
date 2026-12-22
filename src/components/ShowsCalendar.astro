@@ -1,0 +1,71 @@
+---
+import calendar from '../data/feeds/calendar.json';
+import Icon from './Icon.astro';
+import type { FeedSnapshot } from '../lib/feeds/types';
+import type { ShowEvent } from '../lib/feeds/calendar';
+import { socials } from '../data/site';
+
+const snap = calendar as FeedSnapshot<ShowEvent>;
+const ig = socials.find((s) => s.name === 'Instagram')!;
+const tz = 'America/Chicago';
+const fmt = (iso: string, allDay: boolean, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...opts, timeZone: allDay ? 'UTC' : tz }).format(new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso));
+const showItems = snap.state === 'live' || snap.state === 'stale';
+const statusText: Record<string, string> = {
+  live: 'Live from the band calendar',
+  stale: 'Showing last successful calendar update',
+  error: 'Calendar refresh failed',
+  disconnected: 'Calendar connection pending',
+};
+---
+<div class="cal" data-feed="calendar" data-state={snap.state} data-last-success={snap.lastSuccess ?? ''}>
+  <div class="cal__status">
+    <span class="status" data-state={snap.state} data-feed-status>{statusText[snap.state]}</span>
+    {snap.lastSuccess && (
+      <span class="label">Updated <time datetime={snap.lastSuccess} data-rel>{new Date(snap.lastSuccess).toUTCString().slice(5, 22)} UTC</time></span>
+    )}
+  </div>
+
+  {showItems && snap.items.length > 0 && (
+    <ol class="order cal__list">
+      {snap.items.map((ev) => (
+        <li>
+          <span class="cal__date">
+            <span class="label">{fmt(ev.start, ev.allDay, { weekday: 'short' })}</span>
+            <span class="display">{fmt(ev.start, ev.allDay, { month: 'short', day: 'numeric' })}</span>
+          </span>
+          <span class="cal__what">
+            <strong>{ev.title}</strong>
+            <span>{[ev.venue, !ev.allDay && fmt(ev.start, false, { hour: 'numeric', minute: '2-digit' }) + ' CT'].filter(Boolean).join(' · ')}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  {showItems && snap.items.length === 0 && (
+    <p class="cal__empty">No public shows are on the calendar right now. New dates appear here as the band adds them.</p>
+  )}
+
+  {!showItems && (
+    <div class="cal__pending">
+      <p>The live show calendar isn’t connected yet, so no dates are listed here. Once the band links its public shows calendar, upcoming sets appear in this list automatically.</p>
+      <p>Until then, tonight’s set is posted on Instagram.</p>
+      <a class="btn btn--ghost" href={ig.href} rel="noopener" target="_blank">Follow {ig.handle} <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+  )}
+</div>
+
+<style>
+  .cal { display: grid; gap: 1.5rem; }
+  .cal__status { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+  .cal__list li { grid-template-columns: 6.5rem 1fr; }
+  .cal__date { display: grid; }
+  .cal__date .display { font-size: var(--step-2); line-height: 1; }
+  .cal__what { display: grid; gap: 0.2rem; }
+  .cal__what strong { font-weight: 650; }
+  .cal__what span { color: var(--ink-2); }
+  .cal__pending { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.5rem 0; display: grid; gap: 0.25rem; justify-items: start; }
+  .cal__pending p { margin: 0 0 0.75rem; color: var(--ink-2); }
+  .cal__pending .btn { margin-top: 0.5rem; }
+</style>

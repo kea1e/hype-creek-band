@@ -1,0 +1,277 @@
+---
+import Base from '../layouts/Base.astro';
+import ScrollExpansionHero from '../components/ui/ScrollExpansionHero.astro';
+import Frame from '../components/Frame.astro';
+import Icon from '../components/Icon.astro';
+import ShowsCalendar from '../components/ShowsCalendar.astro';
+import InstagramFeed from '../components/InstagramFeed.astro';
+import { billing, rooms, reels, contact, socials, mailto } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const heroReel = reels.find((r) => r.embeddable);
+const watchReels = reels.filter((r) => r !== heroReel);
+const year = 2026;
+---
+<Base
+  title="Hype Creek · Nashville Party Band for Weddings and Events"
+  description="Hype Creek is a Nashville party band: a live jukebox of pop, pop-punk, rock, country, R&B and funk for weddings, corporate events and venues."
+>
+  <ScrollExpansionHero />
+
+  <!-- The show: Live Jukebox -->
+  <section class="section show" id="show" aria-labelledby="show-h">
+    <div class="wrap show__grid">
+      <div class="show__text">
+        <h2 id="show-h">Your guests pick the next song</h2>
+        <p class="lede">Book a set built around your night, or switch on the Live Jukebox and let the room call the songs.</p>
+        <p class="show__body">Hype Creek is a Nashville cover band built for the party. Over 1000 songs, five to seven players, and a setlist full of singalong favorites, whatever your crowd’s taste.</p>
+        <p class="billing" aria-label="Genres">
+          {billing.map((b, i) => (
+            <span class={`billing__item s${b.size}`}>{b.name}{i < billing.length - 1 && <span class="billing__sep" aria-hidden="true"> / </span>}</span>
+          ))}
+        </p>
+      </div>
+      <div class="show__media">
+        <Frame media="stage-red" ar="4 / 5" alt="Hype Creek vocalist mid-song under red and white stage light" sizes="(min-width: 64rem) 34vw, 90vw" position="40% center" caption="Live in Nashville" />
+        <Frame class="show__inset" media="portrait-guitar" ar="4 / 5" alt="Hype Creek guitarist playing under a spotlight, black and white" sizes="(min-width: 64rem) 18vw, 45vw" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Wide transition: the stage keeps opening -->
+  <div class="strip" aria-hidden="false">
+    <Frame media="stage-mono" ar="4000 / 1868" alt="Hype Creek on a big stage in black and white, the giant HYPE CREEK logo lit up behind the band" sizes="100vw" />
+  </div>
+
+  <!-- Rooms -->
+  <section class="section rooms" id="rooms" aria-labelledby="rooms-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="rooms-h">One band, every room</h2>
+        <p class="lede">Weddings, company nights and Nashville stages. Same energy, scaled to the event.</p>
+      </div>
+      <div class="rooms__tabs" data-tabs>
+        <div class="rooms__list" role="tablist" aria-label="Event types">
+          {rooms.map((r, i) => (
+            <button role="tab" id={`tab-${r.id}`} aria-controls={`panel-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} type="button">{r.name}</button>
+          ))}
+        </div>
+        {rooms.map((r) => (
+          <div class="rooms__panel" role="tabpanel" id={`panel-${r.id}`} aria-labelledby={`tab-${r.id}`}>
+            <Frame media={r.image} alt={r.alt} credit={r.credit} sizes="(min-width: 64rem) 58vw, 100vw" />
+            <div class="rooms__copy">
+              <h3>{r.line}</h3>
+              <p>{r.body}</p>
+              <ul class="order" role="list">
+                {r.points.map((pt) => <li><span class="label">Set</span><span>{pt}</span></li>)}
+              </ul>
+              <div class="btn-row">
+                <a class="btn" href="#book">Book for {r.name.toLowerCase()}</a>
+                <a class="btn btn--ghost" href={mailto(r.subject)}><Icon name="mail" /> Email us</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="section story" id="story" aria-labelledby="story-h">
+    <div class="wrap story__grid">
+      <Frame media="live-drums" alt="Hype Creek's drummer mid-fill, shot wide from behind the kit with stage lights flaring" sizes="(min-width: 64rem) 50vw, 100vw" position="60% center" />
+      <div>
+        <h2 id="story-h">Born on Broadway</h2>
+        <p class="lede">Hype Creek started in Nashville in 2022, founded by Ginny Swanson and Simon Crawford.</p>
+        <p>From honky-tonks to private events, the band became a regular fixture on the Nashville scene by doing one thing every night: getting the whole room singing. Pop hits next to pop-punk anthems, rock classics into country favorites, all of it live.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watch -->
+  <section class="section watch" id="watch" aria-labelledby="watch-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="watch-h">Watch the room</h2>
+        <p class="lede">Official reels from the Hype Creek channel. They play in YouTube’s own player, and sound only starts when you press play. Some reels open on YouTube.</p>
+      </div>
+      <div class="watch__grid">
+        {watchReels.map((r) => (
+          <figure class="frame watch__item" data-reveal>
+            <div class="frame__media">
+              {r.embeddable ? (
+                <a class="yt" href={`https://www.youtube.com/watch?v=${r.id}`} data-yt-facade={r.id} data-title={`Hype Creek ${r.title}`}>
+                  <img src={`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+                  <span class="yt__play"><Icon name="play" /><span>Play {r.title}</span></span>
+                </a>
+              ) : (
+                <a class="yt" href={`https://www.youtube.com/watch?v=${r.id}`} target="_blank" rel="noopener">
+                  <img src={`https://i.ytimg.com/vi/${r.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+                  <span class="yt__play"><Icon name="external" /><span>Watch {r.title} on YouTube</span><span class="sr-only"> (opens in a new tab)</span></span>
+                </a>
+              )}
+            </div>
+            <figcaption class="frame__cap">
+              <span class="label">{r.title}</span>
+              <a class="label" href={`https://www.youtube.com/watch?v=${r.id}`} target="_blank" rel="noopener">Open on YouTube<span class="sr-only"> (opens in a new tab)</span></a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Shows (calendar) -->
+  <section class="section shows" id="shows" aria-labelledby="shows-h">
+    <div class="wrap split">
+      <div>
+        <h2 id="shows-h">Catch a set</h2>
+        <p class="lede">Public shows, straight from the band’s own calendar.</p>
+        <Frame media="live-bass" ar="4 / 5" alt="Hype Creek's bassist raising his bass overhead under red and magenta festival lights" sizes="(min-width: 64rem) 30vw, 90vw" position="center 30%" />
+      </div>
+      <ShowsCalendar />
+    </div>
+  </section>
+
+  <!-- What's going on (Instagram) -->
+  <section class="section latest" id="latest" aria-labelledby="latest-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="latest-h">What’s going on</h2>
+        <p class="lede">The latest from the band’s Instagram.</p>
+      </div>
+      <InstagramFeed />
+    </div>
+  </section>
+
+  <!-- Book: house lights up -->
+  <section class="section book" id="book" aria-labelledby="book-h">
+    <div class="wrap book__grid">
+      <div>
+        <h2 id="book-h" class="book__title">Get hype.</h2>
+        <p class="book__lede">Ready to book Hype Creek for your next event? Send the date, the venue and the crowd, and we’ll take it from there.</p>
+      </div>
+      <ul class="book__ways" role="list">
+        <li>
+          <span class="label">Booking form</span>
+          <a class="btn btn--night" href={contact.bookingForm} target="_blank" rel="noopener">Open the booking form <Icon name="external" /><span class="sr-only"> (Google Forms, opens in a new tab)</span></a>
+        </li>
+        <li>
+          <span class="label">Email</span>
+          <div>
+            <a class="book__big" href={mailto('Booking inquiry')}>{contact.email}</a>
+            <p class="book__quick">Start an email about a{' '}<a href={mailto('Wedding inquiry')}>wedding</a>,{' '}<a href={mailto('Corporate event inquiry')}>corporate event</a>{' '}or{' '}<a href={mailto('Venue booking inquiry')}>venue booking</a>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="label">Phone</span>
+          <a class="book__big" href={contact.phoneHref}>{contact.phoneDisplay}</a>
+        </li>
+      </ul>
+      <p class="book__note">Review demo: the booking form button opens the band’s current Google form. This demo adds no new form and stores nothing.</p>
+    </div>
+  </section>
+
+  <footer class="footer" slot="footer">
+    <div class="wrap footer__grid">
+      <img class="footer__mark" src={`${base}media/wordmark-640.webp`} alt="Hype Creek" width="640" height="334" loading="lazy" />
+      <ul class="footer__social" role="list">
+        {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.name}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+      </ul>
+      <div class="footer__legal">
+        <p>© {year} Hype Creek, LLC. All rights reserved. Hype Creek Band is a trademark of Hype Creek, LLC.</p>
+        <p>Wedding photography: Noveli Photography. Footage and photos: Hype Creek.</p>
+        <p>Review demo, not the live hypecreekband.com. Content awaits band approval.</p>
+      </div>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* Show */
+  .show__grid { display: grid; gap: clamp(2.5rem, 6vw, 5rem); grid-template-columns: 1fr; align-items: center; }
+  .show__body { color: var(--ink-2); margin: 1.5rem 0 0; }
+  .billing { margin: clamp(2rem, 5vw, 3.25rem) 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: 0.98; max-width: none; text-wrap: balance; }
+  .billing__item { display: inline; }
+  .billing .s1 { font-size: var(--step-3); }
+  .billing .s2 { font-size: clamp(2rem, 1.3rem + 2.8vw, 3.75rem); }
+  .billing .s3 { font-size: var(--step-2); }
+  .billing .s4 { font-size: var(--step-1); color: var(--light-ink); }
+  .billing__sep { color: var(--light); }
+  .show__media { position: relative; padding-bottom: 12%; }
+  .show__media > :global(.frame:first-child) { width: 78%; }
+  .show__media :global(.show__inset) { position: absolute; right: 0; bottom: 0; width: 42%; }
+  @media (min-width: 64rem) { .show__grid { grid-template-columns: 1.1fr 0.9fr; } }
+
+  .strip { padding-inline: 0; }
+  .strip :global(.frame) { outline: none; }
+
+  /* Rooms */
+  .rooms__list { display: none; }
+  :global(.is-tabbed) .rooms__list { display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 3vw, 2.5rem); margin-bottom: clamp(1.75rem, 4vw, 2.75rem); border-bottom: 1px solid var(--line); }
+  .rooms__list button {
+    background: none; border: 0; color: var(--ink-3); cursor: pointer; padding: 0.5rem 0 0.9rem; margin-bottom: -1px;
+    font: 800 var(--step-2)/1 var(--display); text-transform: uppercase; border-bottom: 3px solid transparent;
+  }
+  .rooms__list button:hover { color: var(--ink); }
+  .rooms__list button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--light); }
+  .rooms__panel { display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start; }
+  .rooms__panel + .rooms__panel { margin-top: var(--section); }
+  :global(.is-tabbed) .rooms__panel + .rooms__panel { margin-top: 0; }
+  .rooms__copy { display: grid; gap: 1.25rem; }
+  .rooms__copy p { margin: 0; color: var(--ink-2); }
+  @media (min-width: 64rem) { .rooms__panel { grid-template-columns: 1.45fr 1fr; } }
+
+  /* Story */
+  .story__grid { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .story__grid p:not(.lede) { color: var(--ink-2); margin-top: 1.25rem; }
+  @media (min-width: 64rem) { .story__grid { grid-template-columns: 1fr 1fr; } }
+
+  /* Watch */
+  .watch__grid { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
+  @media (min-width: 48rem) { .watch__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .watch__grid > :first-child { grid-column: 1 / -1; } .watch__grid { grid-template-columns: 1fr 1fr; } }
+  .yt { position: absolute; inset: 0; display: block; color: var(--ink); text-decoration: none; }
+  .yt img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); transition: filter 400ms, transform 700ms var(--ease-out); }
+  .yt:hover img { filter: brightness(0.85); transform: scale(1.02); }
+  .yt__play { position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1.1rem; background: var(--light); color: var(--night); font: 800 1.1rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.04em; }
+  .yt__play :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .watch__item :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Shows */
+  .split { display: grid; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .split > div:first-child :global(.frame) { margin-top: clamp(1.75rem, 4vw, 2.5rem); }
+  @media (min-width: 64rem) { .split { grid-template-columns: 1fr 1fr; } }
+
+  /* Book: the house lights come up */
+  .book { background: var(--light); color: var(--night); padding-block: clamp(5rem, 12vw, 10rem); }
+  .book ::selection { background: var(--night); color: var(--light); }
+  .book :focus-visible { outline-color: var(--night); }
+  .book__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); }
+  .book__title { font-size: clamp(4.5rem, 2rem + 11vw, 11rem); line-height: 0.82; }
+  .book__lede { font-size: var(--step-1); line-height: 1.4; max-width: 34ch; margin: 1.5rem 0 0; }
+  .book__ways { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgb(12 7 9 / 0.35); }
+  .book__ways > li { display: grid; gap: 0.6rem; padding: 1.35rem 0; border-bottom: 1.5px solid rgb(12 7 9 / 0.35); align-items: center; }
+  .book__ways .label { color: rgb(12 7 9 / 0.78); }
+  .book__big { font: 800 var(--step-2)/1 var(--display); text-transform: uppercase; text-decoration: none; overflow-wrap: anywhere; }
+  .book__big:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .book__quick { margin: 0.6rem 0 0; }
+  .book__quick a { font-weight: 650; text-decoration-thickness: 1.5px; }
+  .book__note { font-size: var(--step--1); margin: 0; max-width: 60ch; color: rgb(12 7 9 / 0.8); }
+  :global(.btn.btn--night) { --b: var(--night); color: var(--light); }
+  :global(.btn.btn--night:hover) { background: var(--ink); border-color: var(--ink); color: var(--night); }
+  @media (min-width: 64rem) {
+    .book__grid { grid-template-columns: 1fr 1fr; align-items: end; }
+    .book__ways > li { grid-template-columns: 9rem 1fr; }
+    .book__note { grid-column: 1 / -1; }
+  }
+
+  /* Footer */
+  .footer { padding-block: 3.5rem 2.5rem; border-top: 1px solid var(--line); }
+  .footer__grid { display: grid; gap: 2rem; }
+  .footer__mark { width: 9rem; height: auto; }
+  .footer__social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .footer__social a { font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.09em; text-decoration: none; padding: 0.6rem 0; display: inline-block; }
+  .footer__social a:hover { color: var(--light-ink); }
+  .footer__legal p { margin: 0 0 0.35rem; color: var(--ink-3); font-size: var(--step--1); }
+  @media (min-width: 64rem) { .footer__grid { grid-template-columns: auto 1fr auto; align-items: center; } .footer__legal { grid-column: 1 / -1; } }
+</style>

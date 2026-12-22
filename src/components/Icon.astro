@@ -1,0 +1,17 @@
+---
+// Authored 24px icon set, 1.75 stroke, square caps; one weight across the site.
+interface Props { name: 'play' | 'pause' | 'menu' | 'close' | 'arrow' | 'external' | 'mail' | 'phone' | 'down'; class?: string }
+const { name, class: cls } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z" fill="currentColor" stroke="none"/>',
+  menu: '<path d="M3 7h18M3 12h18M3 17h18"/>',
+  close: '<path d="M5 5l14 14M19 5L5 19"/>',
+  arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  mail: '<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>',
+  phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  down: '<path d="M12 4v15M6 13l6 6 6-6"/>',
+};
+---
+<svg class={cls} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true" focusable="false" set:html={paths[name]} />
