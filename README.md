@@ -40,12 +40,11 @@ The supplied React reference was incomplete. It cut off mid-file, with no JSX, s
 I chose not to add React, framer-motion, or next/image for one effect. Instead the hero uses normal document scroll, a sticky stage, and a progress variable. The reference's wheel/touch `preventDefault` and `scrollTo(0,0)` trapping is deliberately dropped, so keyboard, anchors, and touch always reach the rest of the page (covered by e2e tests).
 
 How the media works:
-- **Base layer:** a muted inline loop (MP4 or WebM, about 18 s) cut from the band's own website reel (media id 409).
-- **Desktop:** the official YouTube reel `rgfaOXI15xU` loads muted in YouTube's own player, controls intact. It takes over the frame only once the player reports PLAYING. If YouTube errors or is blocked, the original loop stays.
-- **"Watch the reel"** opens the stage and starts the YouTube player with sound. This is user-initiated.
-- **Controls:** pause/play is always available.
+- **Silent loop only:** the hero plays a muted inline loop (MP4 or WebM, about 18 s) cut from the band's own website reel (media id 409). The files have no audio stream (ffprobe: video only), and the script re-mutes on every play/resume. The hero has no YouTube player and no native controls, so there is no unmute path.
+- **"Watch the reel"** links to the Watch section, where all four official reels stay user-initiated (YouTube's own player; sound only on press).
+- **Controls:** a pause/play toggle is always available (state remembered for the session). Without JavaScript the poster frame shows.
 - **Reduced motion:** a static open stage with no autoplay.
-- **Phone:** the 640 px loop plays, and YouTube loads only on request.
+- **Phone:** the 640 px loop and poster.
 
 ## Live feeds (adapter seams; credentials not connected)
 

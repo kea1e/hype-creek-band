@@ -1,35 +1,35 @@
 ---
-// Scroll-expansion performance hero (proposed interpretation).
+// Scroll-expansion performance hero (proposed interpretation). Silent by design:
+// the band's own audio-free loop only; no YouTube player, no unmute path.
 // Intent adapted from an incomplete React reference: a small performance-video
 // frame widens to full stage as you scroll, the HYPE / CREEK title parts, and the
 // room photo behind fades. Unlike the reference, it never traps scrolling: it uses
 // normal document scroll + a sticky stage, so keyboard, anchors and touch always
 // reach the rest of the page. No-JS and reduced-motion get the open, static stage.
 import Icon from '../Icon.astro';
-import { heroLoop, reels } from '../../data/site';
+import { heroLoop } from '../../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const reel = reels.find((r) => r.embeddable) ?? reels[0];
 ---
-<section class="hero" id="top" data-hero data-yt={reel.id} aria-label="Hype Creek performing live">
+<section class="hero" id="top" data-hero aria-label="Hype Creek performing live">
   <div class="hero__stage">
     <div class="hero__room" aria-hidden="true">
       <img src={`${base}media/stage-blue-1200.webp`} srcset={`${base}media/stage-blue-640.webp 640w, ${base}media/stage-blue-1200.webp 1200w, ${base}media/stage-blue-1920.webp 1920w`} sizes="100vw" alt="" width="2560" height="1705" fetchpriority="low" />
     </div>
 
     <div class="hero__frame" data-hero-frame>
-      <video class="hero__video" data-hero-video muted playsinline loop controls preload="metadata"
+      <video class="hero__video" data-hero-video muted playsinline loop disableremoteplayback preload="metadata"
         poster={`${base}${heroLoop.posterDesktop}`}
         data-poster-mobile={`${base}${heroLoop.posterMobile}`}
         aria-label={heroLoop.label}>
         <source src={`${base}${heroLoop.desktop}`} type='video/mp4; codecs="avc1.64001f"' data-mobile={`${base}${heroLoop.mobile}`} />
         <source src={`${base}${heroLoop.desktop.replace('.mp4', '.webm')}`} type='video/webm; codecs="vp9"' data-mobile={`${base}${heroLoop.mobile.replace('.mp4', '.webm')}`} />
       </video>
-      <div class="hero__yt" data-hero-yt></div>
-      <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" hidden>
-        <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" />
-        <span data-toggle-label>Pause footage</span>
-      </button>
     </div>
+
+    <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" hidden>
+      <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" />
+      <span data-toggle-label>Pause footage</span>
+    </button>
 
     <div class="hero__title" aria-hidden="true">
       <img class="hero__hype" data-part="-1" src={`${base}media/wordmark-hype.webp`} alt="" width="1392" height="397" />
@@ -41,9 +41,9 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
       <p>The party band for weddings, corporate nights and Nashville stages. Over 1000 songs, played live, your way.</p>
       <div class="btn-row">
         <a class="btn" href="#book">Book the band <Icon name="arrow" /></a>
-        <button class="btn btn--ghost" type="button" data-hero-reel>
+        <a class="btn btn--ghost" href="#watch">
           <Icon name="play" /> Watch the reel
-        </button>
+        </a>
       </div>
     </div>
     <p class="hero__hint label" aria-hidden="true">Scroll to open the stage <Icon name="down" /></p>
@@ -69,14 +69,12 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
     transform: translate(-50%, -50%);
     background: #000; outline: 1px solid var(--line); outline-offset: -1px; overflow: hidden;
   }
-  .hero__video, .hero__yt, .hero__yt :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .hero__video { object-fit: cover; }
-  .hero__yt { opacity: 0; pointer-events: none; transition: opacity 600ms var(--ease-out); background: #000; }
-  .hero[data-yt-state='playing'] .hero__yt { opacity: 1; pointer-events: auto; }
-  .hero[data-yt-state='playing'] .hero__video { visibility: hidden; }
+  .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
 
+  /* Stage-level control: top-right under the header, above the wordmark's band, so it never
+     sits under HYPE / CREEK or the copy at any point of the expansion. */
   .hero__toggle {
-    position: absolute; right: 0.75rem; top: 0.75rem; z-index: 3;
+    position: absolute; right: var(--gutter); top: calc(var(--header-h) + 0.75rem); z-index: 4;
     display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.5rem 0.85rem;
     background: rgb(12 7 9 / 0.72); color: var(--ink); border: 1px solid var(--line-strong);
     font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer;
@@ -86,26 +84,28 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
   .hero__toggle :global(.i-play) { display: none; }
   .hero__toggle[aria-pressed='true'] :global(.i-play) { display: block; }
   .hero__toggle[aria-pressed='true'] :global(.i-pause) { display: none; }
-  .hero[data-yt-state='playing'] .hero__toggle { top: auto; bottom: 4.25rem; } /* clear of YouTube's own top bar */
 
   .hero__title {
-    position: absolute; left: 50%; top: 36%; z-index: 2; width: min(80vw, 40rem);
+    position: absolute; left: 50%; top: max(36%, calc(var(--header-h) + 4.5rem + var(--title-half))); z-index: 2;
+    --title-w: min(80vw, 40rem, 70svh);
+    --title-half: calc(var(--title-w) * 0.2554 + 0.6rem); /* half the stacked wordmark height (~0.51 x width + gap) */
+    width: var(--title-w);
     transform: translate(-50%, -50%); display: grid; gap: clamp(0.5rem, 1.6vw, 1.2rem); pointer-events: none;
     opacity: var(--title-o, 1);
   }
+  /* Large text sizes: when the real copy grows into the decorative wordmark's band, drop the wordmark
+     (aria-hidden; the header logo and h1 still carry the name) instead of stacking text on text. */
+  .hero[data-crowded] .hero__title { display: none; }
   .hero__title img { width: 100%; height: auto; filter: drop-shadow(0 2px 18px rgb(0 0 0 / 0.55)); }
   .hero__hype { transform: translateX(calc(var(--part, 0) * -1)); }
   .hero__creek { width: 99.4% !important; transform: translateX(var(--part, 0)); }
 
   .hero__copy {
     position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: clamp(1.5rem, 5vh, 3.25rem);
-    display: grid; gap: 0.9rem; max-width: 44rem;
-    opacity: var(--copy-o, 1); transition: opacity 300ms;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; max-width: 44rem;
   }
-  .hero[data-copy='off'] .hero__copy { pointer-events: none; }
-  .hero[data-copy='off'] .hero__stage::after { opacity: 0; }
-  .hero__stage::after { transition: opacity 300ms; }
-  .hero__copy h1 { font-size: var(--step-4); }
+  /* display cap keeps "NASHVILLE’S" whole at large text sizes; wrap only as a last resort */
+  .hero__copy h1 { font-size: min(var(--step-4), 13vw); overflow-wrap: anywhere; }
   .hero__copy p { margin: 0; color: var(--ink-2); font-size: var(--step-1); line-height: 1.4; max-width: 38ch; }
   .hero__copy .btn-row { margin-top: 0.5rem; }
 
@@ -129,20 +129,16 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
 
   function initHero(hero: HTMLElement) {
     const stage = hero.querySelector<HTMLElement>('.hero__stage')!;
-    const frame = hero.querySelector<HTMLElement>('[data-hero-frame]')!;
     const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]')!;
-    const ytBox = hero.querySelector<HTMLElement>('[data-hero-yt]')!;
     const toggle = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]')!;
     const toggleLabel = toggle.querySelector<HTMLElement>('[data-toggle-label]')!;
-    const reelBtn = hero.querySelector<HTMLButtonElement>('[data-hero-reel]')!;
-    const ytId = hero.dataset.yt!;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const small = () => innerWidth < 768;
-    const conn = (navigator as any).connection;
-    const saveData = !!conn?.saveData;
 
-    // ---- Media: legitimate original MP4/WebM loop, sized for the device
-    video.removeAttribute('controls');
+    // ---- Media: the band's own audio-free loop, sized for the device. Always silent.
+    const silence = () => { video.muted = true; video.defaultMuted = true; video.volume = 0; };
+    silence();
+    video.addEventListener('volumechange', () => { if (!video.muted || video.volume !== 0) silence(); });
     toggle.hidden = false;
     if (small()) {
       video.poster = video.dataset.posterMobile || video.poster;
@@ -151,21 +147,16 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
     }
     let userPaused = sessionStorage.getItem('hc-footage') === 'paused' || reduce.matches;
     let inView = true;
-    let ytFrame: HTMLIFrameElement | null = null;
-    let ytPlaying = false;
 
     const setPressed = (paused: boolean) => {
       toggle.setAttribute('aria-pressed', String(paused));
       toggleLabel.textContent = paused ? 'Play footage' : 'Pause footage';
     };
-    const yt = (func: string, args: unknown[] = []) =>
-      ytFrame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
-
     const apply = () => {
-      const shouldPlay = !userPaused && inView;
-      if (ytPlaying) { yt(shouldPlay ? 'playVideo' : 'pauseVideo'); return; }
-      if (shouldPlay) video.play().catch(() => { /* autoplay refused: poster stays, toggle offers play */ setPressed(true); });
-      else video.pause();
+      if (!userPaused && inView) {
+        silence();
+        video.play().catch(() => { /* autoplay refused: poster stays, toggle offers play */ setPressed(true); });
+      } else video.pause();
     };
     setPressed(userPaused);
     video.addEventListener('error', () => hero.setAttribute('data-video-state', 'failed'), true);
@@ -179,48 +170,17 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
 
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; apply(); }, { threshold: 0.05 }).observe(stage);
 
-    // ---- YouTube B-roll: official reel via the platform player (controls intact).
-    // Desktop: loads muted and only takes over the frame once the player reports PLAYING;
-    // the original loop stays as the fallback if YouTube is slow, blocked or errors.
-    function loadYouTube(withSound: boolean) {
-      if (ytFrame) { if (withSound) { yt('unMute'); yt('playVideo'); } return; }
-      hero.dataset.ytState = 'loading';
-      const p = new URLSearchParams({
-        autoplay: '1', mute: withSound ? '0' : '1', loop: '1', playlist: ytId, controls: '1',
-        playsinline: '1', rel: '0', enablejsapi: '1', origin: location.origin,
-      });
-      ytFrame = document.createElement('iframe');
-      ytFrame.src = `https://www.youtube-nocookie.com/embed/${ytId}?${p}`;
-      ytFrame.title = 'Hype Creek official reel on YouTube';
-      ytFrame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      ytFrame.referrerPolicy = 'strict-origin-when-cross-origin';
-      ytFrame.addEventListener('load', () => {
-        ytFrame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'hc-hero', channel: 'widget' }), '*');
-      });
-      ytBox.append(ytFrame);
-      const giveUp = setTimeout(() => { if (!ytPlaying) { hero.dataset.ytState = 'fallback'; ytFrame?.remove(); ytFrame = null; } }, withSound ? 20000 : 9000);
-      addEventListener('message', (ev) => {
-        if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return;
-        let d: any; try { d = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
-        const state = d?.info?.playerState ?? (d?.event === 'onStateChange' ? d.info : undefined);
-        if (state === 1 && !ytPlaying) {
-          ytPlaying = true; clearTimeout(giveUp);
-          hero.dataset.ytState = 'playing'; video.pause(); onScroll();
-          if (!withSound && (userPaused || !inView)) yt('pauseVideo');
-        }
-      });
-    }
-    if (!reduce.matches && !small() && !saveData && !userPaused) {
-      addEventListener('load', () => setTimeout(() => loadYouTube(false), 1200), { once: true });
-    }
-    reelBtn.addEventListener('click', () => {
-      userPaused = false; setPressed(false);
-      // Open the stage fully, then hand the frame to the official player (user-initiated, sound allowed).
-      if (hero.classList.contains('is-scrub')) {
-        scrollTo({ top: hero.offsetTop + hero.offsetHeight - innerHeight, behavior: reduce.matches ? 'auto' : 'smooth' });
-      }
-      loadYouTube(true);
-    });
+    // ---- Crowding guard (large text): hide the decorative wordmark if the copy swamps it
+    const copy = hero.querySelector<HTMLElement>('.hero__copy')!;
+    const title = hero.querySelector<HTMLElement>('.hero__title')!;
+    const checkCrowding = () => {
+      hero.removeAttribute('data-crowded');
+      const tb = title.getBoundingClientRect(), cb = copy.getBoundingClientRect();
+      // only when the copy would cover more than half the wordmark (large text); normal layouts untouched
+      if (tb.height > 0 && (tb.bottom - cb.top) / tb.height > 0.5) hero.setAttribute('data-crowded', '');
+    };
+    new ResizeObserver(checkCrowding).observe(copy);
+    addEventListener('resize', checkCrowding);
 
     // ---- Scroll expansion (no scroll trapping: progress = position within the tall section)
     let W0 = 0, H0 = 0, W1 = 0, H1 = 0, headerH = 0, raf = 0;
@@ -240,10 +200,6 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
       hero.style.setProperty('--fh', `${Math.round(H0 + (H1 - H0) * e)}px`);
       hero.style.setProperty('--fy', `${Math.round((headerH / 2) * e)}px`);
       hero.style.setProperty('--room', String(0.55 * (1 - e)));
-      // When the official YouTube player owns the open stage, step the copy aside so its controls stay usable.
-      const copyO = ytPlaying ? Math.min(1, Math.max(0, (0.92 - e) / 0.2)) : 1;
-      hero.style.setProperty('--copy-o', copyO.toFixed(3));
-      hero.dataset.copy = copyO < 0.05 ? 'off' : 'on';
       hero.style.setProperty('--room-scale', String(1.08 - 0.08 * e));
       hero.style.setProperty('--part', `${(e * 62).toFixed(2)}vw`);
       hero.style.setProperty('--title-o', String(Math.max(0, 1 - e * 1.35)));
@@ -255,7 +211,7 @@ const reel = reels.find((r) => r.embeddable) ?? reels[0];
       cancelAnimationFrame(raf); raf = 0;
       if (reduce.matches) {
         hero.classList.remove('is-scrub');
-        ['--fw', '--fh', '--room', '--room-scale', '--part', '--hint-o', '--title-o'].forEach((k) => hero.style.removeProperty(k));
+        ['--fw', '--fh', '--fy', '--room', '--room-scale', '--part', '--hint-o', '--title-o'].forEach((k) => hero.style.removeProperty(k));
         hero.dataset.progress = 'static';
         removeEventListener('scroll', onScroll);
         return;

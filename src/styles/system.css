@@ -75,6 +75,7 @@ p { max-width: 68ch; text-wrap: pretty; }
   font: 800 1.125rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.04em;
   text-decoration: none; border: 1.5px solid var(--b); background: var(--b); color: var(--night);
   cursor: pointer; transition: background 200ms, color 200ms, border-color 200ms, transform 200ms var(--ease-out);
+  max-width: 100%; overflow-wrap: anywhere; /* long handles wrap at large text sizes instead of widening the page */
 }
 .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--night); }
 .btn:active { transform: translateY(1px); }

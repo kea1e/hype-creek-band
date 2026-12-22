@@ -4,7 +4,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 
-const dist = path.resolve('dist');
+const dist = path.resolve(process.env.DIST_DIR || 'dist');
 const fail = [];
 const ok = (cond, msg) => { if (!cond) fail.push(msg); };
 const html = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -49,6 +49,11 @@ ok(html.includes('(615) 905-1941'), 'updated displayed phone present');
 ok(!html.includes('(757)') && !html.includes('tel:+1757'), 'retired phone absent');
 for (const id of ['9UNndIRTuFo', 'rgfaOXI15xU', '4mZ4tFKX8M8', '6gWCe1B_qwE']) ok(html.includes(id), `YouTube reel ${id} referenced`);
 ok(/<video[^>]*muted/.test(html), 'hero video is muted');
+const heroHtml = (html.match(/<section[^>]*data-hero[\s\S]*?<\/section>/) || [''])[0];
+ok(heroHtml.length > 0, 'hero section found');
+ok(!/youtube|<iframe|data-yt/i.test(heroHtml), 'hero must not embed or reference YouTube (silent self-hosted loop only)');
+ok(!/<video[^>]*\scontrols[\s>=]/.test(heroHtml), 'hero video must not expose native controls (no unmute path)');
+ok(/href="#watch"/.test(heroHtml), 'hero reel CTA links to the Watch section');
 ok(!/<video[^>]*\sautoplay/.test(html), 'no autoplay attribute (JS decides; reduced-motion respected)');
 
 // 5. Honest integrations

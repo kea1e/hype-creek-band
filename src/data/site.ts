@@ -33,7 +33,7 @@ export const heroLoop = {
 /**
  * YouTube B-roll: official Hype Creek channel uploads, embedded with the
  * platform player (controls and branding intact). Replace or reorder IDs here;
- * the first embeddable ID is the hero's B-roll; the rest appear in the Watch section.
+ * all appear in the Watch section (the hero uses only the silent self-hosted loop).
  */
 export const reels = [
   // Band-approved B-roll set (supplied by the band, Dec 2026).

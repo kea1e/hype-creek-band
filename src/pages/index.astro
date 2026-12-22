@@ -7,8 +7,7 @@ import ShowsCalendar from '../components/ShowsCalendar.astro';
 import InstagramFeed from '../components/InstagramFeed.astro';
 import { billing, rooms, reels, contact, socials, mailto } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const heroReel = reels.find((r) => r.embeddable);
-const watchReels = reels.filter((r) => r !== heroReel);
+const watchReels = reels;
 const year = 2026;
 ---
 <Base
@@ -190,8 +189,15 @@ const year = 2026;
   /* Show */
   .show__grid { display: grid; gap: clamp(2.5rem, 6vw, 5rem); grid-template-columns: 1fr; align-items: center; }
   .show__body { color: var(--ink-2); margin: 1.5rem 0 0; }
-  .billing { margin: clamp(2rem, 5vw, 3.25rem) 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: 0.98; max-width: none; text-wrap: balance; }
-  .billing__item { display: inline; }
+  /* Each genre is its own flex item so mixed sizes share a baseline per row without
+     tight inline line boxes colliding; the separator travels with the genre before it. */
+  .billing {
+    margin: clamp(2rem, 5vw, 3.25rem) 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line);
+    font-family: var(--display); font-weight: 800; text-transform: uppercase; max-width: none;
+    display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; row-gap: clamp(0.45rem, 1.1vw, 0.9rem);
+  }
+  .billing__item { display: block; line-height: 0.95; min-width: 0; overflow-wrap: anywhere; }
+  .billing__sep { font-size: 0.8em; font-weight: 600; }
   .billing .s1 { font-size: var(--step-3); }
   .billing .s2 { font-size: clamp(2rem, 1.3rem + 2.8vw, 3.75rem); }
   .billing .s3 { font-size: var(--step-2); }
@@ -228,8 +234,7 @@ const year = 2026;
 
   /* Watch */
   .watch__grid { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
-  @media (min-width: 48rem) { .watch__grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (min-width: 48rem) and (max-width: 63.99rem) { .watch__grid > :first-child { grid-column: 1 / -1; } .watch__grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 48rem) { .watch__grid { grid-template-columns: repeat(2, 1fr); } }
   .yt { position: absolute; inset: 0; display: block; color: var(--ink); text-decoration: none; }
   .yt img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); transition: filter 400ms, transform 700ms var(--ease-out); }
   .yt:hover img { filter: brightness(0.85); transform: scale(1.02); }
