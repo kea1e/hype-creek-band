@@ -1,0 +1,20 @@
+# Dependencies and generated output
+node_modules/
+dist/
+.astro/
+.cache/
+playwright-report/
+test-results/
+
+# Local-only research, original source media, and operational notes
+/research/
+/assets/source/
+/docs/internal/
+/docs/receipts/
+
+# Credentials and local machine files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
