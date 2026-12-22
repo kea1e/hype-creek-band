@@ -44,7 +44,9 @@ ok(imgsNoAlt === 0, `${imgsNoAlt} <img> without alt attribute`);
 // 4. Booking paths and media
 ok(html.includes('https://forms.gle/7BTJm1ptHvGcbeki7'), 'existing booking form link present');
 ok(html.includes('mailto:hypecreek@gmail.com'), 'mailto present');
-ok(html.includes('tel:+17573863803'), 'tel link present');
+ok(html.includes('tel:+16159051941'), 'updated tel link present');
+ok(html.includes('(615) 905-1941'), 'updated displayed phone present');
+ok(!html.includes('(757)') && !html.includes('tel:+1757'), 'retired phone absent');
 for (const id of ['9UNndIRTuFo', 'rgfaOXI15xU', '4mZ4tFKX8M8', '6gWCe1B_qwE']) ok(html.includes(id), `YouTube reel ${id} referenced`);
 ok(/<video[^>]*muted/.test(html), 'hero video is muted');
 ok(!/<video[^>]*\sautoplay/.test(html), 'no autoplay attribute (JS decides; reduced-motion respected)');

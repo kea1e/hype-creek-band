@@ -128,7 +128,9 @@ test('booking paths are real and the form is never requested', async ({ page }) 
   const form = page.locator('#book a[href="https://forms.gle/7BTJm1ptHvGcbeki7"]');
   await expect(form).toHaveAttribute('target', '_blank');
   await expect(page.locator('#book a[href^="mailto:hypecreek@gmail.com"]').first()).toBeVisible();
-  await expect(page.locator('#book a[href="tel:+17573863803"]')).toBeVisible();
+  await expect(page.locator('#book a[href="tel:+16159051941"]')).toBeVisible();
+  await expect(page.locator('#book')).toContainText('(615) 905-1941');
+  await expect(page.locator('body')).not.toContainText('(757)');
   await expect(page.locator('#book')).toContainText('Review demo');
   expect(await page.locator('form').count()).toBe(0);
   expect(external.some((u) => /forms\.gle|docs\.google\.com\/forms/.test(u))).toBe(false);

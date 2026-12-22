@@ -4,8 +4,8 @@
 
 export const contact = {
   email: 'hypecreek@gmail.com',
-  phoneDisplay: '(757) 386-3803',
-  phoneHref: 'tel:+17573863803',
+  phoneDisplay: '(615) 905-1941',
+  phoneHref: 'tel:+16159051941',
   // The "Book Now" target on the current hypecreekband.com pages.
   bookingForm: 'https://forms.gle/7BTJm1ptHvGcbeki7',
 };
