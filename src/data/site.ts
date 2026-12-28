@@ -2,13 +2,15 @@
 // Every fact here traces to the band's own public pages (hypecreekband.com,
 // official YouTube channel). Anything unconfirmed is left out, not guessed.
 
+// Booking is form-only: no public email address or phone number ships on any route,
+// in metadata or in client data. This is the "Book Now" target on the current hypecreekband.com pages.
 export const contact = {
-  email: 'hypecreek@gmail.com',
-  phoneDisplay: '(615) 905-1941',
-  phoneHref: 'tel:+16159051941',
-  // The "Book Now" target on the current hypecreekband.com pages.
   bookingForm: 'https://forms.gle/7BTJm1ptHvGcbeki7',
 };
+
+// Song requests: the Requestin list linked from the band's own Linktree (captured Dec 2026).
+// A plain link only. Nothing here detects or claims that the band is live.
+export const songRequests = 'https://requestin.net/public/08F504A1-BB8B-4EA7-A278-1A68032576B0';
 
 export const socials = [
   { name: 'Instagram', handle: '@hypecreekband', href: 'https://www.instagram.com/hypecreekband/' },
@@ -25,8 +27,10 @@ export const socials = [
 export const heroLoop = {
   desktop: 'media/reel-1280.mp4',
   mobile: 'media/reel-640.mp4',
+  portrait: 'media/reel-portrait.mp4',
   posterDesktop: 'media/reel-poster-1280.webp',
   posterMobile: 'media/reel-poster-640.webp',
+  posterPortrait: 'media/reel-poster-portrait.webp',
   label: 'Muted performance footage from the Hype Creek website reel',
 };
 
@@ -66,7 +70,6 @@ export const rooms = [
     image: 'wedding-stage',
     alt: 'Hype Creek performing in a chandeliered ballroom as wedding guests dance',
     credit: 'Photo: Noveli Photography',
-    subject: 'Wedding inquiry',
   },
   {
     id: 'corporate',
@@ -77,7 +80,6 @@ export const rooms = [
     image: 'stage-blue-wide',
     alt: 'Hype Creek in full flight under blue stage light: vocalist center with arms outstretched, guitarists and drummer behind',
     credit: null,
-    subject: 'Corporate event inquiry',
   },
   {
     id: 'bars',
@@ -88,17 +90,15 @@ export const rooms = [
     image: 'crowd-screen',
     alt: 'A packed room facing the stage, HYPE CREEK on the screen behind the band',
     credit: null,
-    subject: 'Venue booking inquiry',
   },
 ] as const;
 
-export const nav = [
+export const nav: { id?: string; href?: string; label: string }[] = [
   { id: 'show', label: 'The show' },
   { id: 'rooms', label: 'Events' },
   { id: 'watch', label: 'Watch' },
   { id: 'shows', label: 'Shows' },
   { id: 'latest', label: 'Latest' },
+  { href: 'media/', label: 'Media' },
 ];
 
-export const mailto = (subject: string) =>
-  `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;

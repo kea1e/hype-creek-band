@@ -1,0 +1,243 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import manifest from '../data/media-manifest.json';
+import { photos } from '../data/media';
+import { heroLoop, contact } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+type Entry = { files: { w: number; file: string }[]; w: number; h: number };
+const items = photos.map((p) => {
+  const e = (manifest as unknown as Record<string, Entry>)[p.key];
+  if (!e?.files) throw new Error(`Unknown media key: ${p.key}`);
+  const largest = e.files[e.files.length - 1];
+  return {
+    ...p,
+    srcset: e.files.map((f) => `${base}media/${f.file} ${f.w}w`).join(', '),
+    src: `${base}media/${e.files[Math.min(1, e.files.length - 1)].file}`,
+    full: `${base}media/${largest.file}`,
+    w: e.w, h: e.h,
+  };
+});
+---
+<Base
+  page="media"
+  title="Media · Hype Creek, Nashville Party Band"
+  description="Photos and silent stage footage of Hype Creek, the Nashville party band for weddings, corporate events and venues."
+>
+  <section class="section media-head" aria-labelledby="media-h">
+    <div class="wrap">
+      <h1 id="media-h">Media</h1>
+      <p class="lede">Stage photos and footage from Hype Creek nights. Select a photo to see it larger.</p>
+    </div>
+  </section>
+
+  <section class="media-photos" aria-labelledby="photos-h">
+    <div class="wrap">
+      <h2 id="photos-h" class="media-sub">Photos</h2>
+      <ul class="gallery" role="list" data-gallery>
+        {items.map((it, i) => (
+          <li class={`gallery__item is-${it.shape}`}>
+            <a class="gallery__link frame" href={it.full} data-index={i} data-full={it.full} data-alt={it.alt} data-credit={it.credit ?? ''}>
+              <span class="frame__media" style={`--ar: ${it.shape === 'tall' ? '4 / 5' : it.key === 'stage-mono' ? '4000 / 1868' : '16 / 9'}`}>
+                <img src={it.src} srcset={it.srcset} sizes={it.shape === 'tall' ? '(min-width: 48rem) 30vw, 50vw' : it.key === 'stage-mono' ? '90vw' : '(min-width: 48rem) 46vw, 100vw'}
+                  alt={it.alt} width={it.w} height={it.h} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" style={`object-position: ${it.position ?? 'center'}`} />
+              </span>
+            </a>
+            {it.credit && <p class="label gallery__credit">{it.credit}</p>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section media-footage" aria-labelledby="footage-h">
+    <div class="wrap footage">
+      <div>
+        <h2 id="footage-h" class="media-sub">Footage</h2>
+        <p class="footage__copy">A silent cut from the band’s website reel. The official reels, with sound when you press play, are in the Watch section.</p>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href={`${base}#watch`}><Icon name="play" /> Watch the reels</a>
+        </div>
+      </div>
+      <figure class="frame footage__frame">
+        <div class="frame__media">
+          <video data-media-video muted playsinline loop disableremoteplayback preload="metadata" poster={`${base}${heroLoop.posterDesktop}`} aria-label={heroLoop.label}>
+            <source src={`${base}${heroLoop.desktop}`} type='video/mp4; codecs="avc1.64001f"' />
+            <source src={`${base}${heroLoop.desktop.replace('.mp4', '.webm')}`} type='video/webm; codecs="vp9"' />
+          </video>
+          <button class="footage__toggle" type="button" data-media-toggle aria-pressed="true" hidden>
+            <Icon name="pause" class="i-pause" /><Icon name="play" class="i-play" />
+            <span data-media-toggle-label>Play footage</span>
+          </button>
+        </div>
+        <figcaption class="frame__cap"><span class="label">Website reel, audio removed</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section media-book" aria-labelledby="media-book-h">
+    <div class="wrap media-book__row">
+      <h2 id="media-book-h">Want this at your event?</h2>
+      <div class="btn-row">
+        <a class="btn" href={`${base}#book`}>Book the band <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={contact.bookingForm} target="_blank" rel="noopener">Booking form <Icon name="external" /><span class="sr-only"> (Google Forms, opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="viewer" data-viewer aria-label="Photo viewer">
+    <div class="viewer__bar">
+      <p class="label viewer__count" data-viewer-count aria-live="polite"></p>
+      <button class="viewer__btn" type="button" data-viewer-close><Icon name="close" /><span class="sr-only">Close photo viewer</span></button>
+    </div>
+    <figure class="viewer__fig">
+      <img data-viewer-img alt="" />
+      <figcaption>
+        <span data-viewer-alt></span>
+        <span class="label" data-viewer-credit></span>
+      </figcaption>
+    </figure>
+    <div class="viewer__nav">
+      <button class="viewer__btn" type="button" data-viewer-prev><Icon name="arrow" class="i-flip" /><span>Previous</span></button>
+      <button class="viewer__btn" type="button" data-viewer-next><span>Next</span><Icon name="arrow" /></button>
+    </div>
+  </dialog>
+
+  <SiteFooter slot="footer" />
+</Base>
+
+<style>
+  .media-head { padding-block: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) clamp(2rem, 5vw, 3.5rem); }
+  .media-head h1 { font-size: var(--step-4); }
+  .media-sub { font-size: var(--step-2); margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.5rem); }
+  .gallery__item { grid-column: span 3; margin: 0; }
+  .gallery__item.is-tall { grid-column: span 2; }
+  .gallery__item:last-child.is-wide { grid-column: 1 / -1; }
+  .gallery__link { display: block; text-decoration: none; cursor: zoom-in; }
+  .gallery__link img { transition: transform 700ms var(--ease-out), filter 400ms; }
+  .gallery__link:hover img { transform: scale(1.025); filter: brightness(1.08); }
+  .gallery__link:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+  .gallery__credit { margin: 0.6rem 0 0; }
+  @media (max-width: 47.99rem) {
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gallery__item, .gallery__item.is-wide { grid-column: 1 / -1; }
+    .gallery__item.is-tall { grid-column: span 1; }
+    .gallery__item.is-tall:nth-of-type(5) { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gallery__link img { transition: none; } .gallery__link:hover img { transform: none; } }
+
+  .footage { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  @media (min-width: 64rem) { .footage { grid-template-columns: 0.8fr 1.2fr; } }
+  .footage__copy { color: var(--ink-2); margin: 0 0 1.5rem; }
+  .footage__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .footage__toggle {
+    position: absolute; right: 0.75rem; bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.5rem 0.85rem;
+    background: rgb(12 7 9 / 0.72); color: var(--ink); border: 1px solid var(--line-strong); cursor: pointer;
+    font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .footage__toggle:hover { background: var(--ink); color: var(--night); }
+  .footage__toggle :global(svg) { width: 1rem; height: 1rem; }
+  .footage__toggle :global(.i-play) { display: none; }
+  .footage__toggle[aria-pressed='true'] :global(.i-play) { display: block; }
+  .footage__toggle[aria-pressed='true'] :global(.i-pause) { display: none; }
+
+  .media-book { border-top: 1px solid var(--line); padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .media-book__row { display: grid; gap: 1.5rem; align-items: center; }
+  @media (min-width: 64rem) { .media-book__row { grid-template-columns: 1fr auto; } }
+
+  .viewer {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 0; background: rgb(12 7 9 / 0.97); color: var(--ink);
+    grid-template-rows: auto 1fr auto; gap: 0.75rem;
+  }
+  .viewer[open] { display: grid; }
+  .viewer::backdrop { background: rgb(12 7 9 / 0.85); }
+  .viewer__bar, .viewer__nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .viewer__count { margin: 0; }
+  .viewer__fig { margin: 0; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 0.75rem; justify-items: center; }
+  .viewer__fig img { min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; outline: 1px solid var(--line); outline-offset: -1px; }
+  .viewer__fig figcaption { display: grid; gap: 0.3rem; text-align: center; color: var(--ink-2); font-size: var(--step--1); max-width: 68ch; }
+  .viewer__btn {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; padding: 0.5rem 0.9rem;
+    background: transparent; color: var(--ink); border: 1px solid var(--line-strong); cursor: pointer;
+    font: 800 1rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .viewer__btn:hover { background: var(--ink); color: var(--night); }
+  .viewer__btn :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .viewer__btn :global(.i-flip) { transform: scaleX(-1); }
+</style>
+
+<script>
+  // Photo viewer: links open the full image without JS; with JS a modal <dialog> steps through them.
+  const dialog = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-gallery] a[data-index]')];
+  if (dialog && typeof dialog.showModal === 'function') {
+    const img = dialog.querySelector<HTMLImageElement>('[data-viewer-img]')!;
+    const alt = dialog.querySelector<HTMLElement>('[data-viewer-alt]')!;
+    const credit = dialog.querySelector<HTMLElement>('[data-viewer-credit]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-viewer-count]')!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      current = (i + links.length) % links.length;
+      const a = links[current];
+      img.src = a.dataset.full!;
+      img.alt = a.dataset.alt || '';
+      alt.textContent = a.dataset.alt || '';
+      credit.textContent = a.dataset.credit || '';
+      credit.hidden = !a.dataset.credit;
+      count.textContent = `Photo ${current + 1} of ${links.length}`;
+    };
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      opener = a;
+      show(i);
+      dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>('[data-viewer-close]')!.focus();
+    }));
+    dialog.querySelector('[data-viewer-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-viewer-prev]')!.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-viewer-next]')!.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
+      if (e.key === 'Tab') {
+        // keep focus cycling inside the viewer (a modal dialog would otherwise let it reach browser chrome)
+        const f = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
+        const i = f.indexOf(document.activeElement as HTMLButtonElement);
+        const n = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+        e.preventDefault();
+        f[n].focus();
+      }
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { opener?.focus(); });
+  }
+
+  // Silent footage: muted, no controls, no audio stream; plays only when in view, never under reduced motion.
+  const video = document.querySelector<HTMLVideoElement>('[data-media-video]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-media-toggle]');
+  if (video && toggle) {
+    const label = toggle.querySelector<HTMLElement>('[data-media-toggle-label]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const silence = () => { video.muted = true; video.defaultMuted = true; video.volume = 0; };
+    silence();
+    video.addEventListener('volumechange', () => { if (!video.muted || video.volume !== 0) silence(); });
+    let userPaused = reduce.matches, inView = false;
+    const setPressed = (p: boolean) => { toggle.setAttribute('aria-pressed', String(p)); label.textContent = p ? 'Play footage' : 'Pause footage'; };
+    const apply = () => {
+      if (!userPaused && inView) { silence(); video.play().catch(() => setPressed(true)); }
+      else video.pause();
+    };
+    toggle.hidden = false;
+    setPressed(userPaused);
+    toggle.addEventListener('click', () => { userPaused = !userPaused; setPressed(userPaused); apply(); });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; apply(); }, { threshold: 0.25 }).observe(video);
+    reduce.addEventListener('change', () => { if (reduce.matches) { userPaused = true; setPressed(true); apply(); } });
+  }
+</script>

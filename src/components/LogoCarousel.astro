@@ -1,0 +1,152 @@
+---
+// "Played for" carousel, directly under the hero. The first track is the real content:
+// a list of every supplied name, as a mark (alt = the exact supplied name), a mark or group of
+// marks with the exact supplied name as a small caption, or set in type.
+// With JS and motion allowed, a second aria-hidden copy joins it and the pair drifts sideways
+// as one seamless CSS loop, with a visible pause control (WCAG 2.2.2). It also pauses on
+// hover, keyboard focus, offscreen and hidden tabs. Items hold no links, so the copy adds no tab stops. No JS or reduced motion: a still,
+// wrapped wall of every name. Nothing here is an endorsement; see src/data/clients.ts.
+import Icon from './Icon.astro';
+import { clients } from '../data/clients';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Combined entries break after a slash, never mid-word; <wbr> leaves the text itself unchanged.
+const parts = (s: string) => s.split('/');
+---
+<section class="played" id="played" aria-labelledby="played-h" data-marquee>
+  <div class="wrap played__head">
+    <h2 id="played-h" class="played__title">Played for</h2>
+  </div>
+  <div class="played__viewport" tabindex="0" role="group" aria-label="Played for: company and venue logos" aria-describedby="played-help" data-marquee-viewport>
+    <div class="played__track" data-marquee-track>
+      {[false, true].map((copy) => (
+        <ul class:list={['played__list', { 'played__list--copy': copy }]} role="list" aria-hidden={copy ? 'true' : undefined} data-client-list={copy ? undefined : ''} data-marquee-copy={copy ? '' : undefined}>
+          {clients.map((c) => (
+            <li class="played__item">
+              <span class="played__stage">
+                {c.group
+                  ? (
+                    <span class="played__group" data-parts={c.group.length}>
+                      {c.group.map((g) => 'logo' in g
+                        ? <img src={`${base}${g.logo}`} alt="" loading="lazy" decoding="async" draggable="false" />
+                        : <span class="played__part-text" aria-hidden="true">{g.text}</span>)}
+                    </span>
+                  )
+                  : c.logo
+                    ? <img src={`${base}${c.logo}`} alt={!copy && c.logoShowsName ? c.supplied : ''} loading="lazy" decoding="async" draggable="false" />
+                    : <span class="played__name">{parts(c.supplied).map((p, i, a) => <>{p}{i < a.length - 1 && <>/<wbr /></>}</>)}</span>}
+              </span>
+              <span class="played__cap">{(c.group || (c.logo && !c.logoShowsName)) ? parts(c.supplied).map((p, i, a) => <>{p}{i < a.length - 1 && <>/<wbr /></>}</>) : ''}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <div class="wrap"><p class="played__fine"><span id="played-help">The row moves on its own. Hover over it or focus it to hold it; click, tap or press Space to stop or restart it.</span> Preview list supplied by the band, pending their approval. Names and marks belong to their owners; listing one does not imply endorsement.</p></div>
+</section>
+
+<style>
+  .played { padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--line); }
+  .played__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+  .played__title { margin: 0; font-size: var(--step-1); letter-spacing: 0.02em; color: var(--ink-2); }
+  .played__viewport:focus-visible { outline: 2px solid var(--light); outline-offset: 4px; }
+
+  /* Default (no JS, reduced motion): every name, still and wrapped */
+  .played__viewport { overflow: hidden; }
+  .played__track { display: flex; width: max-content; max-width: 100%; margin-inline: auto; padding-inline: var(--gutter); }
+  .played__list {
+    list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: clamp(1.25rem, 3vw, 2rem) var(--played-gap);
+  }
+  .played__list--copy { display: none; }
+  /* Every entry gets the same box: a common logo stage, then a reserved caption line, so
+     marks and typeset names share one baseline whether or not a caption is needed. */
+  .played__item { flex: none; width: var(--item-w); display: grid; grid-template-rows: var(--stage-h) var(--cap-h); gap: 0.45rem; justify-items: center; }
+  /* --played-gap: 25% tighter than the first build's clamp(2rem, 5vw, 3.75rem) (2026-12-28 follow-up).
+     The loop copy's trailing padding uses the same value, so the seam gap matches. */
+  /* Desktop (>=64rem, release 2026-12-28): marks closer together, 176px slots (as on phones)
+     with 16px gaps. Phones and tablets keep the clamps below (phone: 176px slots, 24px gaps). */
+  .played { --played-gap: clamp(1.5rem, 3.75vw, 2.8125rem); --item-w: clamp(11rem, 8rem + 6vw, 14rem); --stage-h: clamp(3.5rem, 2.8rem + 1.8vw, 4.5rem); --cap-h: 1.7rem; }
+  @media (min-width: 64rem) { .played { --played-gap: 1rem; --item-w: 11rem; } }
+  .played__stage { position: relative; display: grid; place-items: center; width: 100%; height: var(--stage-h); min-width: 0; overflow: hidden; }
+  .played__stage > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0.88; }
+  .played__name {
+    display: block; text-align: center; text-wrap: balance; overflow-wrap: break-word;
+    font: 800 clamp(1.05rem, 0.9rem + 0.6vw, 1.4rem)/0.95 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink);
+  }
+  .played__cap { font: 600 0.68rem/1.25 var(--text); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); text-align: center; text-wrap: balance; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  /* Combined entries: their marks share the one stage, side by side at one height, wrapping
+     to a second row when three will not fit. Heights only: widths follow each mark's ratio. */
+  .played__group { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0.25rem 0.5rem; width: 100%; height: 100%; }
+  .played__group img { display: block; height: var(--part-h); width: auto; max-width: 100%; object-fit: contain; opacity: 0.88; }
+  .played__group[data-parts='2'] { --part-h: calc(var(--stage-h) * 0.5); }
+  /* two marks always share one row; on the narrower desktop slot each is capped to half the stage
+     width and drawn with contain, so neither is cropped, stretched or pushed onto a second row */
+  .played__group[data-parts='2'] { flex-wrap: nowrap; }
+  .played__group[data-parts='2'] img { min-width: 0; max-width: calc(50% - 0.25rem); }
+  .played__group[data-parts='3'] { --part-h: calc((var(--stage-h) - 0.25rem) / 2); }
+  .played__part-text { font: 800 calc(var(--part-h) * 0.62)/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+  .played__fine { margin: clamp(1.5rem, 3.5vw, 2.25rem) 0 0; font-size: var(--step--1); color: var(--ink-3); max-width: 60ch; }
+
+  /* Moving (JS on, motion allowed): one long row, faded at both edges */
+  .played.is-moving .played__viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .played.is-moving .played__track { max-width: none; margin: 0; padding: 0; animation: played-drift var(--marquee-s, 60s) linear infinite; }
+  .played.is-moving .played__list { flex-wrap: nowrap; padding-right: var(--played-gap); }
+  .played.is-moving .played__list--copy { display: flex; }
+  .played.is-paused .played__track,
+  .played.is-moving .played__viewport:focus-visible .played__track { animation-play-state: paused; }
+  @media (hover: hover) { .played.is-moving .played__viewport:hover .played__track { animation-play-state: paused; } }
+  @keyframes played-drift { to { transform: translate3d(-50%, 0, 0); } }
+  @media (prefers-reduced-motion: reduce) { .played.is-moving .played__track { animation: none; } }
+</style>
+
+<script>
+  // No visible pause button (release 2026-12-28, user request). Holds:
+  //  - persistent: click, tap, or Space/Enter on the focused row stops or restarts it
+  //  - transient: mouse hover (hover-capable devices only) and KEYBOARD focus (:focus-visible),
+  //    so a tap that restarts the row is not cancelled by the focus that the tap itself causes
+  //  - automatic: offscreen, hidden tab, prefers-reduced-motion (still wrapped wall)
+  const root = document.querySelector<HTMLElement>('[data-marquee]');
+  const track = root?.querySelector<HTMLElement>('[data-marquee-track]');
+  const viewport = root?.querySelector<HTMLElement>('[data-marquee-viewport]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const canHover = matchMedia('(hover: hover)');
+  if (root && track && viewport) {
+    let userPaused = false;
+    let offscreen = false;
+    const apply = () => {
+      const moving = !motion.matches;
+      root.classList.toggle('is-moving', moving);
+      root.classList.toggle('is-paused', userPaused || offscreen || document.hidden);
+      root.dataset.marqueeHold = userPaused ? 'user' : 'none';
+      // the flag mirrors every pause reason so it never claims motion that is not happening
+      const held = (canHover.matches && viewport.matches(':hover')) || viewport.matches(':focus-visible');
+      root.dataset.marqueeRunning = String(moving && !userPaused && !offscreen && !document.hidden && !held);
+    };
+    // About 48 px per second whatever the screen width, slow enough to read the captions. Set
+    // only when the width changes: changing a running animation's duration makes it jump.
+    const PX_PER_SEC = 48;
+    let lastW = 0;
+    const pace = () => {
+      const w = Math.round(track.scrollWidth / 2);
+      if (w && w !== lastW) { lastW = w; root.style.setProperty('--marquee-s', `${Math.max(25, w / PX_PER_SEC).toFixed(1)}s`); }
+    };
+    new ResizeObserver(pace).observe(track);
+    const toggleHold = () => { if (!motion.matches) { userPaused = !userPaused; apply(); } };
+    viewport.addEventListener('click', toggleHold);
+    viewport.addEventListener('keydown', (e) => {
+      if ((e.key !== ' ' && e.key !== 'Enter') || e.target !== viewport) return;
+      e.preventDefault(); // Space would otherwise scroll the page
+      toggleHold();
+    });
+    motion.addEventListener('change', apply);
+    document.addEventListener('visibilitychange', apply);
+    for (const ev of ['focusin', 'focusout']) viewport.addEventListener(ev, () => requestAnimationFrame(apply));
+    for (const ev of ['pointerenter', 'pointerleave']) viewport.addEventListener(ev, () => requestAnimationFrame(apply));
+    new IntersectionObserver(([e]) => { offscreen = !e.isIntersecting; apply(); }).observe(root);
+    apply();
+  }
+</script>

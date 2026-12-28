@@ -1,10 +1,13 @@
 # Dependencies and generated output
 node_modules/
 dist/
+dist-fixture/
 .astro/
 .cache/
 playwright-report/
 test-results/
+# Feed refresh output: cached Instagram images never enter the public repo
+/public/feeds/
 
 # Local-only research, original source media, and operational notes
 /research/

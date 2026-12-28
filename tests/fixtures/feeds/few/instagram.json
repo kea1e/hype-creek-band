@@ -1,0 +1,55 @@
+{
+  "source": "instagram",
+  "state": "live",
+  "note": "TEST FIXTURE: approved site photos standing in for Instagram posts in the isolated fixture build only.",
+  "items": [
+    {
+      "id": "fixture1",
+      "permalink": "https://www.instagram.com/p/TESTFIXTURE1/",
+      "caption": "TEST FIXTURE post 1: fictional caption for layout testing only.",
+      "type": "IMAGE",
+      "timestamp": "2027-02-28T11:17:00.000Z",
+      "remoteImage": null,
+      "localImage": "media/stage-red-640.webp"
+    },
+    {
+      "id": "fixture2",
+      "permalink": "https://www.instagram.com/p/TESTFIXTURE2/",
+      "caption": "TEST FIXTURE post 2: fictional caption for layout testing only.",
+      "type": "VIDEO",
+      "timestamp": "2027-02-27T11:17:00.000Z",
+      "remoteImage": null,
+      "localImage": "media/crowd-screen-640.webp"
+    },
+    {
+      "id": "fixture3",
+      "permalink": "https://www.instagram.com/p/TESTFIXTURE3/",
+      "caption": "TEST FIXTURE post 3: fictional caption for layout testing only.",
+      "type": "CAROUSEL_ALBUM",
+      "timestamp": "2027-02-26T11:17:00.000Z",
+      "remoteImage": null,
+      "localImage": "media/live-drums-640.webp"
+    },
+    {
+      "id": "fixture4",
+      "permalink": "https://www.instagram.com/p/TESTFIXTURE4/",
+      "caption": "TEST FIXTURE post 4: fictional caption for layout testing only.",
+      "type": "IMAGE",
+      "timestamp": "2027-02-25T11:17:00.000Z",
+      "remoteImage": null,
+      "localImage": "media/portrait-guitar-480.webp"
+    },
+    {
+      "id": "fixture5",
+      "permalink": "https://www.instagram.com/p/TESTFIXTURE5/",
+      "caption": "TEST FIXTURE post 5: fictional caption for layout testing only.",
+      "type": "VIDEO",
+      "timestamp": "2027-02-24T11:17:00.000Z",
+      "remoteImage": null,
+      "localImage": "media/stage-blue-wide-640.webp"
+    }
+  ],
+  "lastAttempt": "2027-03-01T11:17:00.000Z",
+  "lastSuccess": "2027-03-01T11:17:00.000Z",
+  "message": "Live data."
+}

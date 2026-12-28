@@ -1,21 +1,22 @@
 ---
-import feed from '../data/feeds/instagram.json';
-import curated from '../data/feeds/instagram-curated.json';
 import Icon from './Icon.astro';
-import type { FeedSnapshot } from '../lib/feeds/types';
-import type { IgPost } from '../lib/feeds/instagram';
+import { loadInstagram, loadCurated } from '../lib/feeds/load';
+import { INSTAGRAM_POST_COUNT } from '../lib/feeds/types';
 import { socials } from '../data/site';
 
+interface Props { set?: string }
+const { set } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const snap = feed as FeedSnapshot<IgPost>;
+const snap = loadInstagram(set);
+const curated = loadCurated();
 const ig = socials.find((s) => s.name === 'Instagram')!;
 const liveish = (snap.state === 'live' || snap.state === 'stale') && snap.items.length > 0;
 type Card = { permalink: string; caption: string; image: string | null; when: string | null };
-const curatedItems = (curated.items as { permalink: string; caption?: string; image?: string }[])
-  .filter((c) => /^https:\/\/(www\.)?instagram\.com\//.test(c.permalink));
+const curatedItems = curated.items.filter((c) => /^https:\/\/(www\.)?instagram\.com\//.test(c.permalink));
+// The latest nine, 3 x 3, as portrait 4:5 tiles (Instagram's feed proportion). Fewer posts render as they are: never padded with filler tiles.
 const cards: Card[] = liveish
-  ? snap.items.slice(0, 6).map((p) => ({ permalink: p.permalink, caption: p.caption, image: p.localImage ? base + p.localImage : null, when: p.timestamp || null }))
-  : curatedItems.slice(0, 6).map((c) => ({ permalink: c.permalink, caption: c.caption || '', image: c.image ? base + c.image : null, when: null }));
+  ? snap.items.slice(0, INSTAGRAM_POST_COUNT).map((p) => ({ permalink: p.permalink, caption: p.caption, image: p.localImage ? base + p.localImage : null, when: p.timestamp || null }))
+  : curatedItems.slice(0, INSTAGRAM_POST_COUNT).map((c) => ({ permalink: c.permalink, caption: c.caption || '', image: c.image ? base + c.image : null, when: null }));
 const state = liveish ? snap.state : cards.length ? 'curated' : snap.state;
 const statusText: Record<string, string> = {
   live: 'Live from Instagram',
@@ -24,6 +25,7 @@ const statusText: Record<string, string> = {
   error: 'Instagram refresh failed',
   disconnected: 'Instagram feed connection pending',
 };
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
 ---
 <div class="ig" data-feed="instagram" data-state={state} data-last-success={snap.lastSuccess ?? ''}>
   <div class="ig__status">
@@ -34,40 +36,58 @@ const statusText: Record<string, string> = {
   </div>
 
   {cards.length > 0 ? (
-    <ul class="ig__reel" role="list">
-      {cards.map((c) => (
-        <li>
-          <a class="ig__post" href={c.permalink} target="_blank" rel="noopener">
-            <span class="frame"><span class="frame__media" style="--ar: 4 / 5">
-              {c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" width="640" height="800" /> : <span class="ig__noimg display">View post</span>}
-            </span></span>
-            <span class="ig__cap">{c.caption || 'Post on Instagram'}</span>
-            <span class="label">
-              {c.when && <time datetime={c.when}>{new Date(c.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time>}
-              View on Instagram <span class="sr-only">(opens in a new tab)</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul class="ig__grid" role="list" data-ig-grid data-count={cards.length}>
+        {cards.map((c) => (
+          <li>
+            <a class="ig__post" href={c.permalink} target="_blank" rel="noopener">
+              {c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" width="640" height="800" /> : <span class="ig__noimg display" aria-hidden="true">View post</span>}
+              <span class="ig__cap">
+                {c.when && <time class="label" datetime={c.when}>{day(c.when)}</time>}
+                <span class="ig__text">{c.caption || 'Post on Instagram'}</span>
+                <span class="sr-only"> (opens on Instagram in a new tab)</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--ghost ig__more" href={ig.href} target="_blank" rel="noopener">More on {ig.handle} <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+    </>
   ) : (
     <div class="ig__pending">
-      <p>Latest posts will show up here from the band’s own Instagram account once it’s connected through Instagram’s official API. Nothing on this page is pulled from a logged-in session.</p>
+      <p>The band’s latest nine Instagram posts will show up here once the account is connected through Instagram’s official API. Nothing on this page is pulled from a logged-in session.</p>
       <a class="btn btn--ghost" href={ig.href} target="_blank" rel="noopener">See {ig.handle} on Instagram <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
     </div>
   )}
 </div>
 
 <style>
-  .ig { display: grid; gap: 1.5rem; }
+  .ig { display: grid; gap: 1.5rem; justify-items: start; }
   .ig__status { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
-  .ig__reel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
-  .ig__post { display: grid; gap: 0.6rem; text-decoration: none; }
-  .ig__post .frame { display: block; }
-  .ig__post img { transition: transform 600ms var(--ease-out); }
-  .ig__post:hover img { transform: scale(1.03); }
-  .ig__cap { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .ig__noimg { display: grid; place-items: center; height: 100%; font-size: var(--step-2); color: var(--ink-3); }
-  .ig__pending { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.5rem 0; display: grid; gap: 1rem; justify-items: start; }
+  /* Fixed 3 x 3 at every width: the grid reads as Instagram's own profile grid, in 4:5 frames. */
+  .ig__grid {
+    list-style: none; margin: 0; padding: 0; width: 100%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.3rem, 1.2vw, 1rem);
+  }
+  .ig__post {
+    position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; text-decoration: none;
+    background: var(--night-2); outline: 1px solid var(--line); outline-offset: -1px;
+  }
+  .ig__post img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-out), filter 400ms; }
+  .ig__noimg { display: grid; place-items: center; height: 100%; font-size: var(--step-1); color: var(--ink-3); }
+  /* Caption rises from the stage floor on hover or keyboard focus; it is always in the link's name. */
+  .ig__cap {
+    position: absolute; inset: auto 0 0 0; display: grid; gap: 0.3rem; padding: 2.5rem 0.85rem 0.8rem;
+    background: linear-gradient(to top, rgb(12 7 9 / 0.94), rgb(12 7 9 / 0.7) 55%, transparent);
+    opacity: 0; transform: translateY(0.75rem); transition: opacity 300ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+  .ig__cap .label { color: var(--light-ink); }
+  .ig__text { color: var(--ink); font-size: var(--step--1); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ig__post:hover img, .ig__post:focus-visible img { transform: scale(1.04); filter: brightness(0.8); }
+  .ig__post:hover .ig__cap, .ig__post:focus-visible .ig__cap { opacity: 1; transform: none; }
+  .ig__post:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; z-index: 1; }
+  @media (max-width: 40rem) { .ig__cap { padding: 1.5rem 0.45rem 0.45rem; } .ig__text { -webkit-line-clamp: 2; } }
+  @media (prefers-reduced-motion: reduce) { .ig__post img, .ig__cap { transition: none; } .ig__post:hover img { transform: none; } }
+  .ig__pending { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.5rem 0; display: grid; gap: 1rem; justify-items: start; width: 100%; }
   .ig__pending p { margin: 0; color: var(--ink-2); }
 </style>

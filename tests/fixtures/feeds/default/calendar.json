@@ -1,0 +1,78 @@
+{
+  "source": "google-calendar",
+  "state": "live",
+  "note": "TEST FIXTURE: fictional events for the isolated fixture build only. Never shipped in a normal build.",
+  "items": [
+    {
+      "id": "fx-a",
+      "title": "TEST FIXTURE show A (ended before view)",
+      "start": "2027-03-01T22:00:00-06:00",
+      "end": "2027-03-02T01:30:00-06:00",
+      "allDay": false,
+      "venue": "Fixture Hall"
+    },
+    {
+      "id": "fx-b",
+      "title": "TEST FIXTURE show B (tonight)",
+      "start": "2027-03-02T21:00:00-06:00",
+      "end": "2027-03-03T00:30:00-06:00",
+      "allDay": false,
+      "venue": "Fixture Room"
+    },
+    {
+      "id": "fx-c",
+      "title": "TEST FIXTURE show C (all-day festival)",
+      "start": "2027-03-14",
+      "end": "2027-03-15",
+      "allDay": true,
+      "venue": "Fixture Park"
+    },
+    {
+      "id": "fx-d",
+      "title": "TEST FIXTURE show D (after DST change)",
+      "start": "2027-03-20T20:00:00-05:00",
+      "end": "2027-03-20T23:30:00-05:00",
+      "allDay": false,
+      "venue": "Fixture Stage"
+    },
+    {
+      "id": "fx-g",
+      "title": "TEST FIXTURE show G (all-day, last day in window)",
+      "start": "2027-04-01",
+      "end": "2027-04-02",
+      "allDay": true,
+      "venue": null
+    },
+    {
+      "id": "fx-e",
+      "title": "TEST FIXTURE show E (29 days 23 hours out)",
+      "start": "2027-04-01T12:00:00-05:00",
+      "end": "2027-04-01T15:00:00-05:00",
+      "allDay": false,
+      "venue": "Fixture Club"
+    },
+    {
+      "id": "fx-h",
+      "title": "TEST FIXTURE show H (all-day, day 31)",
+      "start": "2027-04-02",
+      "end": "2027-04-03",
+      "allDay": true,
+      "venue": null
+    },
+    {
+      "id": "fx-f",
+      "title": "TEST FIXTURE show F (31 days out)",
+      "start": "2027-04-02T20:00:00-05:00",
+      "end": "2027-04-02T23:00:00-05:00",
+      "allDay": false,
+      "venue": "Fixture Bar"
+    }
+  ],
+  "lastAttempt": "2027-03-01T11:17:00.000Z",
+  "lastSuccess": "2027-03-01T11:17:00.000Z",
+  "message": "Live data.",
+  "window": {
+    "start": "2027-03-01T11:17:00.000Z",
+    "end": "2027-04-08T11:17:00.000Z"
+  }
+}

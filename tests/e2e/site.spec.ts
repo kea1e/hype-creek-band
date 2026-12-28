@@ -89,20 +89,45 @@ test('mobile menu opens, closes with Escape and returns focus', async ({ page },
   await expect(btn).toBeFocused();
 });
 
-test('hero footage plays muted and pauses on demand', async ({ page }) => {
+test('hero footage plays muted; no pause button; Space and tap stop it and the stop persists', async ({ page }, info) => {
   await hermetic(page);
   await page.goto('/');
   const video = page.locator('[data-hero-video]');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState >= 2 && !v.paused && v.muted), { timeout: 10000 }).toBe(true);
-  expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/media\/reel-(1280|640)\.(mp4|webm)$/);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toMatch(/media\/reel-(1280|640|portrait)\.(mp4|webm)$/);
   const toggle = page.locator('[data-hero-toggle]');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle).toContainText('Play footage');
+  const frame = page.locator('[data-hero-frame]');
+  // while playing: no button at all, only the stop hint
+  await expect(toggle).toBeHidden();
+  expect(await page.locator('[data-hero] button:visible').count()).toBe(0);
+  await expect(page.locator('[data-hero-help]')).toBeVisible();
+  await expect(frame).toHaveAttribute('aria-describedby', 'hero-motion-help');
+  // keyboard: Space on the focused footage stops it; the stop persists after focus leaves
+  await frame.focus();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(0); // Space did not scroll the page
+  await frame.evaluate((f) => (f as HTMLElement).blur());
+  await page.waitForTimeout(400);
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  // stopped: the Play-only button shows; pressing it plays and hides it again
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toContainText('Play footage');
   await toggle.click();
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
-  await expect(video).toBeVisible();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await expect(toggle).toBeHidden();
+  // pointer/touch: a tap on the stage (not on a link) stops it; tapping again restarts it
+  const fb = (await frame.boundingBox())!;
+  const tap = async () => { if (isPhone(info)) await page.touchscreen.tap(fb.x + fb.width / 2, fb.y + 8); else await page.mouse.click(fb.x + fb.width / 2, fb.y + 8); };
+  await tap();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await tap();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  // links still work normally and never toggle the footage
+  await page.locator('[data-hero] .hero__copy .btn').first().click();
+  await expect(page.locator('#book h2')).toBeInViewport({ timeout: 5000 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
 });
 
 test('reduced motion: static open stage, footage not autoplayed', async ({ browser }, info) => {
@@ -120,16 +145,32 @@ test('reduced motion: static open stage, footage not autoplayed', async ({ brows
   await ctx.close();
 });
 
-test('booking paths are real and the form is never requested', async ({ page }) => {
+test('booking is form-only: one form link, no email, phone or direct-contact CTA anywhere', async ({ page }) => {
   const external = await hermetic(page);
+  for (const route of ['/', '/media/']) {
+    await page.goto(route);
+    expect(await page.locator('a[href^="mailto:"], a[href^="tel:"]').count(), `${route} contact links`).toBe(0);
+    const text = await page.locator('body').innerText();
+    expect(text).not.toMatch(/@gmail\.com|\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|Email us/i);
+    const ld = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(ld).not.toMatch(/"email"|"telephone"|"contactPoint"/);
+  }
   await page.goto('/');
-  const form = page.locator('#book a[href="https://forms.gle/7BTJm1ptHvGcbeki7"]');
-  await expect(form).toHaveAttribute('target', '_blank');
-  await expect(page.locator('#book a[href^="mailto:hypecreek@gmail.com"]').first()).toBeVisible();
-  await expect(page.locator('#book a[href="tel:+16159051941"]')).toBeVisible();
-  await expect(page.locator('#book')).toContainText('(615) 905-1941');
-  await expect(page.locator('body')).not.toContainText('(757)');
-  await expect(page.locator('#book')).toContainText('Review demo');
+  const book = page.locator('#book');
+  await expect(book.locator('h2')).toHaveText('Get hype.');
+  // heading plus the one form button: no explanatory prose, lists or other contact routes
+  expect(await book.locator('p, li, dl, address, form, input, textarea').count()).toBe(0);
+  expect((await book.textContent())!.replace(/\s+/g, ' ').trim()).toBe('Get hype.Open the booking form (Google Forms, opens in a new tab)');
+  const links = book.locator('a');
+  await expect(links).toHaveCount(1);
+  await expect(links.first()).toHaveAttribute('href', 'https://forms.gle/7BTJm1ptHvGcbeki7');
+  await expect(links.first()).toHaveAttribute('target', '_blank');
+  await expect(links.first()).toBeVisible();
+  const box = await links.first().boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  // event panels offer only the booking path
+  await expect(page.locator('.rooms__panel .btn-row a')).toHaveCount(3);
+  expect(await page.locator('.rooms__panel .btn-row a').evaluateAll((as) => as.every((a) => a.getAttribute('href') === '#book'))).toBe(true);
   expect(await page.locator('form').count()).toBe(0);
   expect(external.some((u) => /forms\.gle|docs\.google\.com\/forms/.test(u))).toBe(false);
 });
@@ -237,9 +278,9 @@ test('hero never loads a YouTube player (load, CTA, pause/resume)', async ({ pag
   await page.locator('[data-hero] .hero__copy .btn--ghost').click();
   await page.waitForTimeout(800);
   await page.evaluate(() => scrollTo(0, 0));
-  const toggle = page.locator('[data-hero-toggle]');
-  await toggle.click();
-  await toggle.click();
+  await page.locator('[data-hero-frame]').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
   await page.waitForTimeout(500);
   expect(await page.locator('[data-hero] iframe').count()).toBe(0);
   expect(external.filter((u) => YT_PLAYER.test(u))).toEqual([]);
@@ -263,10 +304,10 @@ test('hero stays silent through CTA and pause/resume', async ({ page }) => {
   await cta.click();
   await expect(page.locator('#watch h2')).toBeInViewport({ timeout: 5000 });
   await page.evaluate(() => scrollTo(0, 0));
-  const toggle = page.locator('[data-hero-toggle]');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  await toggle.click();
+  await page.locator('[data-hero-frame]').focus();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await page.keyboard.press('Space');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
   await page.waitForTimeout(600);
   expect(await silent()).toEqual({ muted: true, controls: false, audioBytes: 0 });
@@ -282,10 +323,12 @@ const HERO_SIZES = [
   { width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 1024, height: 768 },
   { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 640 },
 ];
-test('hero pause control is clear of title, copy and header through the expansion', async ({ page }, info) => {
+test('hero control spot (stop hint while playing, Play button while stopped) is clear of title, copy and header', async ({ page }, info) => {
   test.skip(isPhone(info), 'viewports are iterated explicitly inside this test');
   await hermetic(page);
   await page.goto('/');
+  for (const mode of ['playing', 'stopped'] as const) {
+  if (mode === 'stopped') { await page.locator('[data-hero-frame]').focus(); await page.keyboard.press('Space'); await page.locator('[data-hero-frame]').evaluate((f) => (f as HTMLElement).blur()); }
   for (const vp of HERO_SIZES) {
     await page.setViewportSize(vp);
     await page.evaluate(() => scrollTo(0, 0));
@@ -295,7 +338,7 @@ test('hero pause control is clear of title, copy and header through the expansio
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {
         const box = (el: Element) => el.getBoundingClientRect();
-        const t = document.querySelector('[data-hero-toggle]')!;
+        const t = document.querySelector('[data-hero-control]')!;
         const T = box(t);
         const hit = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
         const others: [string, Element][] = [
@@ -308,12 +351,13 @@ test('hero pause control is clear of title, copy and header through the expansio
         const inView = T.top >= 0 && T.left >= 0 && T.right <= innerWidth && T.bottom <= innerHeight;
         return { collisions, hitOk: !!top && t.contains(top), w: T.width, h: T.height, inView };
       });
-      const where = `${vp.width}x${vp.height} @${f}`;
-      expect(r.collisions, `pause control collides at ${where}`).toEqual([]);
-      expect(r.hitOk, `pause control not topmost at ${where}`).toBe(true);
-      expect(r.inView, `pause control off-screen at ${where}`).toBe(true);
-      expect(Math.min(r.w, r.h), `pause target too small at ${where}`).toBeGreaterThanOrEqual(44);
+      const where = `${mode} ${vp.width}x${vp.height} @${f}`;
+      expect(r.collisions, `hero control collides at ${where}`).toEqual([]);
+      expect(r.hitOk, `hero control not topmost at ${where}`).toBe(true);
+      expect(r.inView, `hero control off-screen at ${where}`).toBe(true);
+      if (mode === 'stopped') expect(Math.min(r.w, r.h), `Play target too small at ${where}`).toBeGreaterThanOrEqual(44);
     }
+  }
   }
 });
 
@@ -333,7 +377,7 @@ test('no sideways overflow or clipped header/hero controls at 390px with 200% te
     return {
       overflow: document.documentElement.scrollWidth - vw,
       header: out('.site-header a, .site-header button'),
-      hero: out('.hero__copy h1, .hero__copy p, .hero__copy .btn, [data-hero-toggle]'),
+      hero: out('.hero__copy h1, .hero__copy p, .hero__copy .btn, [data-hero-control]'),
     };
   });
   expect(r.overflow, 'document scrolls sideways').toBeLessThanOrEqual(0);
@@ -346,7 +390,7 @@ test('no sideways overflow or clipped header/hero controls at 390px with 200% te
     const copy = b('.hero__copy h1'), t = b('.hero__title');
     // decorative wordmark may graze the heading (as on short desktops) but never sit behind most of it
     const covered = t.width > 0 && hit(copy, t) ? (Math.min(copy.bottom, t.bottom) - Math.max(copy.top, t.top)) / copy.height : 0;
-    return { title: covered > 0.25, toggle: hit(b('.hero__copy'), b('[data-hero-toggle]')) };
+    return { title: covered > 0.25, toggle: hit(b('.hero__copy'), b('[data-hero-control]')) };
   });
   expect(stacked).toEqual({ title: false, toggle: false });
   await page.locator('[data-menu]').click();

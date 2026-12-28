@@ -1,0 +1,29 @@
+---
+import { socials } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const year = 2026;
+---
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <img class="footer__mark" src={`${base}media/wordmark-640.webp`} alt="Hype Creek" width="640" height="334" loading="lazy" />
+    <ul class="footer__social" role="list">
+      {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.name}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+    </ul>
+    <div class="footer__legal">
+      <p>© {year} Hype Creek, LLC. All rights reserved. Hype Creek Band is a trademark of Hype Creek, LLC.</p>
+      <p>Wedding photography: Noveli Photography. Footage and photos: Hype Creek.</p>
+      <p>Review demo, not the live hypecreekband.com. Content awaits band approval.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: 3.5rem 2.5rem; border-top: 1px solid var(--line); }
+  .footer__grid { display: grid; gap: 2rem; }
+  .footer__mark { width: 9rem; height: auto; }
+  .footer__social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .footer__social a { font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.09em; text-decoration: none; padding: 0.6rem 0; display: inline-block; }
+  .footer__social a:hover { color: var(--light-ink); }
+  .footer__legal p { margin: 0 0 0.35rem; color: var(--ink-3); font-size: var(--step--1); }
+  @media (min-width: 64rem) { .footer__grid { grid-template-columns: auto 1fr auto; align-items: center; } .footer__legal { grid-column: 1 / -1; } }
+</style>

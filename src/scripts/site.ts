@@ -1,6 +1,7 @@
 // Page behaviors shared by every section. Content is visible without JS;
 // this only layers navigation, reveal, tabs, YouTube facades and feed freshness.
-import { effectiveState } from '../lib/feeds/types';
+import { effectiveState, FEED_MAX_AGE_HOURS, DISPLAY_WINDOW_DAYS } from '../lib/feeds/types';
+import { inDisplayWindow } from '../lib/feeds/calendar';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -26,9 +27,11 @@ navEl?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => se
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') setMenu(false, true); });
 matchMedia('(min-width: 52.01rem)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 
-// Current section in nav
-const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
-const sections = links.map((l) => document.querySelector<HTMLElement>(l.hash)).filter(Boolean) as HTMLElement[];
+// Current section in nav (same-page hash links only; the Media page link has no hash)
+const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')].filter(
+  (l) => l.hash && l.pathname === location.pathname && document.getElementById(l.hash.slice(1)),
+);
+const sections = links.map((l) => document.getElementById(l.hash.slice(1))!) as HTMLElement[];
 const navIo = new IntersectionObserver((entries) => {
   for (const en of entries) if (en.isIntersecting) links.forEach((l) => l.setAttribute('aria-current', String(l.hash === `#${en.target.id}`)));
 }, { rootMargin: '-45% 0px -50% 0px' });
@@ -95,9 +98,31 @@ document.querySelectorAll<HTMLTimeElement>('time[data-rel]').forEach((t) => {
 });
 document.querySelectorAll<HTMLElement>('[data-feed]').forEach((el) => {
   if (el.dataset.state !== 'live' || !el.dataset.lastSuccess) return;
-  const state = effectiveState({ source: 'instagram', state: 'live', items: [], lastAttempt: null, lastSuccess: el.dataset.lastSuccess, message: '' });
+  const state = effectiveState({ state: 'live', lastSuccess: el.dataset.lastSuccess });
   if (state === 'stale') {
+    el.dataset.effectiveState = 'stale';
     const chip = el.querySelector<HTMLElement>('[data-feed-status]');
-    if (chip) { chip.dataset.state = 'stale'; chip.textContent = 'Last update is over two days old'; }
+    if (chip) { chip.dataset.state = 'stale'; chip.textContent = `Last update is over ${FEED_MAX_AGE_HOURS / 24} days old`; }
   }
+});
+
+// Calendar: a rolling window from the moment of viewing. The snapshot can be up to
+// FEED_MAX_AGE_HOURS old, so finished shows and shows beyond the window are hidden here.
+document.querySelectorAll<HTMLElement>('[data-feed="calendar"]').forEach((cal) => {
+  const now = new Date();
+  const items = [...cal.querySelectorAll<HTMLElement>('[data-ev-start]')];
+  let shown = 0;
+  for (const li of items) {
+    const ok = inDisplayWindow({ start: li.dataset.evStart!, end: li.dataset.evEnd || null, allDay: li.hasAttribute('data-all-day') }, now);
+    li.hidden = !ok;
+    if (ok) shown++;
+  }
+  const list = cal.querySelector<HTMLElement>('[data-cal-list]');
+  if (list) list.hidden = shown === 0;
+  const empty = cal.querySelector<HTMLElement>('[data-cal-empty]');
+  if (empty && items.length) empty.hidden = shown > 0;
+  cal.dataset.shown = String(shown);
+  const coverage = cal.querySelector<HTMLElement>('[data-cal-coverage]');
+  const end = Date.parse(cal.dataset.windowEnd || '');
+  if (coverage && end) coverage.hidden = now.getTime() + DISPLAY_WINDOW_DAYS * 864e5 <= end;
 });

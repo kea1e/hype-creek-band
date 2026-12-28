@@ -4,9 +4,21 @@
 // Instagram professional account, the instagram_business_basic permission and a
 // long-lived token held server-side. No scraping, no logged-in session reuse.
 
-import { scrubSecrets } from './types.ts';
+//
+// Read 2026-12-28 on developers.facebook.com (IG Media reference, Refresh Access Token reference):
+// - media_type is CAROUSEL_ALBUM, IMAGE or VIDEO; thumbnail_url exists only on VIDEO media.
+// - media_url may be omitted for video with copyrighted or licensed audio; treat it as optional and
+//   fall back to thumbnail_url or the permalink. Image media and carousel containers are not affected.
+// - A long-lived token can be refreshed once it is at least 24 h old and unexpired; refreshed tokens
+//   are valid for 60 days. Nothing here stores a refreshed token (see README "Weekly refresh").
+// Not stated on the IG User Media reference page: the `limit` query parameter. It is the Graph API's
+// standard cursor-paging size; the code also follows `paging.next` and trims to nine, so it does not
+// depend on `limit` being honored.
+
+import { scrubSecrets, INSTAGRAM_POST_COUNT } from './types.ts';
 
 export const IG_API_VERSION_DEFAULT = 'v27.0';
+export const IG_MAX_PAGES = 3;
 
 export interface IgPost {
   id: string;
@@ -30,7 +42,7 @@ export function buildMediaUrl(cfg: IgConfig): string {
   const v = cfg.apiVersion || IG_API_VERSION_DEFAULT;
   const u = new URL(`https://graph.instagram.com/${v}/me/media`);
   u.searchParams.set('fields', 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp');
-  u.searchParams.set('limit', String(cfg.limit ?? 6));
+  u.searchParams.set('limit', String(cfg.limit ?? INSTAGRAM_POST_COUNT));
   u.searchParams.set('access_token', cfg.accessToken || '');
   return u.toString();
 }
@@ -77,17 +89,29 @@ export async function fetchLatestPosts(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ ok: true; items: IgPost[] } | { ok: false; error: string; disconnected?: boolean }> {
   if (!cfg.accessToken) return { ok: false, error: 'Not connected: no Instagram professional-account token configured.', disconnected: true };
+  const want = cfg.limit ?? INSTAGRAM_POST_COUNT;
   try {
-    const res = await fetchImpl(buildMediaUrl(cfg), { headers: { accept: 'application/json' } });
-    if (!res.ok) {
-      let detail = '';
-      try {
-        const j = await res.json();
-        detail = j?.error?.message ? `: ${j.error.message}` : '';
-      } catch {}
-      return { ok: false, error: scrubSecrets(`Instagram API HTTP ${res.status}${detail}`) };
+    const items: IgPost[] = [];
+    let url: string | null = buildMediaUrl(cfg);
+    let pages = 0;
+    while (url && items.length < want && pages < IG_MAX_PAGES) {
+      const res = await fetchImpl(url, { headers: { accept: 'application/json' } });
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const j = await res.json();
+          detail = j?.error?.message ? `: ${j.error.message}` : '';
+        } catch {}
+        return { ok: false, error: scrubSecrets(`Instagram API HTTP ${res.status}${detail}`) };
+      }
+      const j = (await res.json()) as { data?: RawMedia[]; paging?: { next?: string } };
+      items.push(...normalizeMedia(j));
+      pages++;
+      // Only ever follow cursors back to the official host.
+      const next = j.paging?.next;
+      url = next && /^https:\/\/graph\.instagram\.com\//.test(next) ? next : null;
     }
-    return { ok: true, items: normalizeMedia(await res.json()) };
+    return { ok: true, items: items.slice(0, want) };
   } catch (err) {
     return { ok: false, error: scrubSecrets(String((err as Error).message || err)) };
   }

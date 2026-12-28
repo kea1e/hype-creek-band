@@ -12,6 +12,7 @@ const headers = [
   '/_assets/*',
   '  Cache-Control: public, max-age=31536000, immutable',
 ].filter(Boolean).join('\n') + '\n';
-await writeFile('dist/_headers', headers);
-await writeFile('dist/robots.txt', 'User-agent: *\nAllow: /\n');
+const dist = process.env.DIST_DIR || 'dist';
+await writeFile(`${dist}/_headers`, headers);
+await writeFile(`${dist}/robots.txt`, 'User-agent: *\nAllow: /\n');
 console.log(`postbuild: indexing=${indexing ? 'ON (production)' : 'OFF (noindex preview)'}`);

@@ -1,0 +1,13 @@
+{
+  "source": "google-calendar",
+  "state": "live",
+  "note": "TEST FIXTURE: live calendar with no public shows.",
+  "items": [],
+  "lastAttempt": "2027-03-01T11:17:00.000Z",
+  "lastSuccess": "2027-03-01T11:17:00.000Z",
+  "message": "Live data.",
+  "window": {
+    "start": "2027-03-01T11:17:00.000Z",
+    "end": "2027-04-08T11:17:00.000Z"
+  }
+}

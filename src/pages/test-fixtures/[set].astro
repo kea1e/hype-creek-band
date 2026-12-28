@@ -1,0 +1,21 @@
+---
+// TEST FIXTURE pages: generated only in the isolated fixture build (FEED_FIXTURES=1).
+// A normal build returns no paths, so this route never exists in dist/.
+import Base from '../../layouts/Base.astro';
+import ShowsCalendar from '../../components/ShowsCalendar.astro';
+import InstagramFeed from '../../components/InstagramFeed.astro';
+
+export function getStaticPaths() {
+  return process.env.FEED_FIXTURES ? [{ params: { set: 'few' } }] : [];
+}
+const { set } = Astro.params;
+---
+<Base page="test" title={`Test fixture: ${set} · Hype Creek feeds`} description="Isolated test build page that renders the feed components with fictional fixture data for layout tests.">
+  <section class="section" style="padding-top: calc(var(--header-h) + 3rem)">
+    <div class="wrap">
+      <h1>Fixture set: {set}</h1>
+      <div style="margin-top: 2rem"><ShowsCalendar set={set} /></div>
+      <div style="margin-top: 4rem"><InstagramFeed set={set} /></div>
+    </div>
+  </section>
+</Base>

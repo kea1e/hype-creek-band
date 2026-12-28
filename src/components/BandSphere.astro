@@ -1,0 +1,174 @@
+---
+// Band-photo sphere. Mixed-proportion colour blocks, a handful of which (PHOTO_PANES in
+// src/lib/sphere/blocks.ts) show a band photo inside the 3D view only. No text, marks or icons
+// on any tile. The static fallback is colour-only and requests no images.
+//
+// First load is plain HTML/CSS: a still sphere computed here at build time from the same
+// tiles the 3D view uses (Fibonacci points, one fixed tilt, orthographic projection).
+//
+// Auto-load (release 2026-12-28, user request; replaces the earlier click gate): ONE
+// IntersectionObserver fires when the section comes within 200px of the viewport, disconnects,
+// and only then dynamic-imports src/lib/sphere/mount.ts (Three.js subset + Neon's kit) and its
+// photo textures. Nothing 3D downloads, preloads or creates a WebGL context before that point
+// (tests/e2e/sphere.spec.ts, scripts/check-dist.mjs). Save-Data or a known slow link mounts the
+// same view with only the four core photos. No visible pause/load/close buttons: hover or focus
+// holds the rotation, Space or a tap on empty space stops/restarts it and the stop persists.
+import { sphereBlocks, CORE_PHOTO_IDS } from '../lib/sphere/blocks';
+const items = sphereBlocks();
+const golden = Math.PI * (3 - Math.sqrt(5));
+const tiltX = -0.32, tiltY = 0.55;
+// Still frame: the sphere's radius sits at 40% of the stage, close to the 3D camera framing.
+const R = 0.4, WORLD_RADIUS = 2.3; // WORLD_RADIUS matches src/lib/sphere/mount.ts
+const unit = (R / WORLD_RADIUS) * 100; // percent of stage per world unit
+const still = items.map((it, i) => {
+  const y0 = 1 - (i / (items.length - 1)) * 2;
+  const r = Math.sqrt(Math.max(0, 1 - y0 * y0));
+  const t = golden * i;
+  let x = Math.cos(t) * r, y = y0, z = Math.sin(t) * r;
+  [x, z] = [x * Math.cos(tiltY) + z * Math.sin(tiltY), -x * Math.sin(tiltY) + z * Math.cos(tiltY)];
+  [y, z] = [y * Math.cos(tiltX) - z * Math.sin(tiltX), y * Math.sin(tiltX) + z * Math.cos(tiltX)];
+  return { x, y, z, depth: (z + 1) / 2, w: it.width * unit, h: it.height * unit, tone: it.fallbackColor };
+}).filter((b) => b.z > -0.35).sort((a, b) => a.z - b.z);
+const pct = (n: number) => `${(50 + n * R * 100).toFixed(2)}%`;
+---
+<section class="section sphere" id="band" aria-labelledby="band-h" data-sphere>
+  <div class="wrap sphere__grid">
+    <div class="sphere__text">
+      <h2 id="band-h">The whole band, in the round</h2>
+      <p class="lede">A turning wall of band photos. In this preview a few panes carry photos and the rest hold colour while the full set is chosen.</p>
+      <div class="sphere__controls">
+        <p class="sphere__help" id="sphere-help">It turns on its own. Hover over it or focus it to hold it still; press Space, or tap an empty spot, to stop or restart it. Drag or use the arrow keys to turn it. Tap a block, or press Enter, to bring it forward; Escape lets it go.</p>
+        <p class="sphere__status" id="sphere-status" role="status" data-sphere-status></p>
+      </div>
+    </div>
+    <div class="sphere__stage" data-sphere-stage data-active="false" data-hold="none">
+      <div class="sphere__still" aria-hidden="true" data-sphere-still>
+        {still.map((b) => (
+          <span
+            class="sphere__block"
+            style={`left:${pct(b.x)};top:${pct(-b.y)};width:${b.w.toFixed(2)}%;height:${b.h.toFixed(2)}%;--d:${b.depth.toFixed(3)};--c:${b.tone}`}
+          ></span>
+        ))}
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-sphere-items set:html={JSON.stringify(items)} />
+  <script type="application/json" data-sphere-core set:html={JSON.stringify(CORE_PHOTO_IDS)} />
+</section>
+
+<style>
+  .sphere__grid { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  @media (min-width: 64rem) { .sphere__grid { grid-template-columns: 0.9fr 1.1fr; } }
+  .sphere__controls { display: grid; gap: 0.9rem; justify-items: start; margin-top: clamp(1.5rem, 4vw, 2.25rem); }
+  .sphere__status, .sphere__help { margin: 0; font-size: var(--step--1); color: var(--ink-3); max-width: 46ch; }
+  .sphere__help { color: var(--ink-2); }
+  .sphere__status:empty { display: none; }
+  .sphere__stage {
+    position: relative; width: min(100%, 36rem); aspect-ratio: 1; justify-self: center;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(closest-side at 50% 54%, rgb(255 45 138 / 0.16), rgb(255 45 138 / 0.04) 64%, transparent 100%);
+  }
+  .sphere__stage:focus-visible { outline: 2px solid var(--light); outline-offset: 4px; }
+  .sphere__still { position: absolute; inset: 0; transition: opacity 320ms var(--ease-out); }
+  .sphere__stage[data-active='true'] .sphere__still { opacity: 0; visibility: hidden; }
+  .sphere__block {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(calc(0.72 + var(--d) * 0.28));
+    background: var(--c); opacity: calc(0.25 + var(--d) * 0.75);
+    box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / calc(0.15 + var(--d) * 0.35));
+  }
+  /* the kit's canvas (rules adopted from floating-sphere.css; its rounded/pill chrome is not) */
+  .sphere__stage :global(.fs-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+  .sphere__stage :global(.fs-canvas:active) { cursor: grabbing; }
+</style>
+
+<script>
+  type Controller = { pause(): void; resume(): void; destroy(): void; getState(): Record<string, any> };
+  const root = document.querySelector<HTMLElement>('[data-sphere]');
+  const stage = root?.querySelector<HTMLElement>('[data-sphere-stage]');
+  const status = root?.querySelector<HTMLElement>('[data-sphere-status]');
+  const itemsEl = root?.querySelector<HTMLScriptElement>('[data-sphere-items]');
+  const coreEl = root?.querySelector<HTMLScriptElement>('[data-sphere-core]');
+  if (root && stage && status && itemsEl && coreEl) {
+    const w = window as any;
+    w.__hcSphereMounts = 0; // read-only counters for automated checks
+    let controller: Controller | null = null;
+    let observer: IntersectionObserver | null = null;
+    let mounting = false;
+    // Hold reasons: a user stop (Space / tap on empty space) persists until the user restarts it;
+    // hover and focus are transient holds.
+    let userHold = false, hover = false, focused = false;
+    const conn = (navigator as any).connection as { saveData?: boolean; effectiveType?: string } | undefined;
+    const lowData = Boolean(conn && (conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || '')));
+    const applyHold = () => {
+      stage.dataset.hold = userHold ? 'user' : hover || focused ? 'transient' : 'none';
+      if (!controller) return;
+      if (userHold || hover || focused) controller.pause(); else controller.resume();
+    };
+    const teardown = () => {
+      observer?.disconnect(); observer = null;
+      if (controller) { controller.destroy(); controller = null; }
+      w.__hcSphere = null;
+      stage.dataset.active = 'false';
+      for (const a of ['role', 'aria-roledescription', 'aria-label', 'aria-describedby']) stage.removeAttribute(a);
+    };
+    const mountNow = async () => {
+      if (controller || mounting) return;
+      mounting = true;
+      try {
+        const core: string[] = JSON.parse(coreEl.textContent || '[]');
+        const items = JSON.parse(itemsEl.textContent || '[]').map((it: any) => (lowData && it.photo && !core.includes(it.id) ? { ...it, photo: undefined } : it));
+        const { mount } = await import('../lib/sphere/mount');
+        if (!root.isConnected || controller) return;
+        controller = mount(stage, items, {
+          onContextLost: () => { stage.dataset.active = 'false'; status.textContent = 'The graphics view reset; the still blocks are back.'; },
+          onContextRestored: () => { stage.dataset.active = 'true'; status.textContent = ''; },
+        }, import.meta.env.BASE_URL.replace(/\/?$/, '/')) as Controller;
+        w.__hcSphere = controller;
+        w.__hcSphereMounts++;
+        stage.dataset.active = 'true';
+        stage.setAttribute('role', 'group');
+        stage.setAttribute('aria-roledescription', '3D gallery');
+        stage.setAttribute('aria-label', 'Band sphere: band photos among colour blocks');
+        stage.setAttribute('aria-describedby', 'sphere-help');
+        status.textContent = '';
+        applyHold();
+      } catch {
+        teardown();
+        status.textContent = 'The 3D view could not start on this browser, so the still blocks stay.';
+      } finally { mounting = false; }
+    };
+    const arm = () => {
+      if (observer || controller) return;
+      observer = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer?.disconnect(); observer = null; // fire once
+        mountNow();
+      }, { rootMargin: '0px 0px 200px 0px' });
+      observer.observe(stage);
+    };
+    // motion holds
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; applyHold(); } });
+    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; applyHold(); } });
+    stage.addEventListener('focusin', () => { focused = stage.matches(':focus-visible'); applyHold(); }); // keyboard focus only: a tap's own focus must not cancel a tap-restart
+    stage.addEventListener('focusout', () => { focused = false; applyHold(); });
+    stage.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' || e.target !== stage || !controller) return;
+      e.preventDefault(); // Space stops/restarts rotation instead of scrolling the page
+      userHold = !userHold; applyHold();
+    });
+    let focusAtDown: string | null = null;
+    stage.addEventListener('pointerdown', () => { focusAtDown = controller?.getState().focusedId ?? null; });
+    stage.addEventListener('click', () => {
+      // runs after the kit's own pointer handling (a drag never produces a click on the canvas)
+      if (!controller) return;
+      const now = controller.getState().focusedId;
+      if (now !== null) userHold = true; // bringing a block forward also stops the rotation
+      else if (focusAtDown === null) userHold = !userHold; // tap on empty space toggles
+      applyHold();
+    });
+    window.addEventListener('pagehide', () => teardown());
+    window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) arm(); });
+    arm();
+  }
+</script>

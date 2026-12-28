@@ -3,10 +3,12 @@ import '@fontsource-variable/big-shoulders-display';
 import '@fontsource-variable/archivo';
 import '../styles/system.css';
 import Icon from '../components/Icon.astro';
-import { nav, contact, socials } from '../data/site';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+import { nav, socials } from '../data/site';
+interface Props { title: string; description: string; page?: 'home' | 'media' | 'test' }
+const { title, description, page = 'home' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const home = page === 'home' ? '' : base; // section anchors live on the home page
+const fixtures = Boolean(process.env.FEED_FIXTURES);
 // Indexing is OFF unless a production build sets SITE_INDEXING=true deliberately.
 const indexing = process.env.SITE_INDEXING === 'true';
 const canonical = Astro.site ? new URL(base, Astro.site).href : undefined;
@@ -19,7 +21,6 @@ const ld = {
   url: canonical,
   image: canonical ? new URL('og.jpg', canonical).href : undefined,
   genre: ['Pop', 'Pop punk', 'Rock', 'Country', 'R&B', 'Funk'],
-  email: `mailto:${contact.email}`,
   location: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Nashville', addressRegion: 'TN', addressCountry: 'US' } },
   sameAs: socials.map((s) => s.href),
 };
@@ -40,23 +41,29 @@ const ld = {
     <meta property="og:image" content={`${base}og.jpg`} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
-    <link rel="preload" as="image" href={`${base}media/reel-poster-1280.webp`} media="(min-width: 768px)" />
-    <link rel="preload" as="image" href={`${base}media/reel-poster-640.webp`} media="(max-width: 767px)" />
+    {page === 'home' && <>
+      <link rel="preload" as="image" href={`${base}media/reel-poster-1280.webp`} media="(min-width: 768px)" />
+      <link rel="preload" as="image" href={`${base}media/reel-poster-portrait.webp`} media="(max-width: 767px) and (orientation: portrait)" />
+      <link rel="preload" as="image" href={`${base}media/reel-poster-640.webp`} media="(max-width: 767px) and (orientation: landscape)" />
+    </>}
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {fixtures && <p class="fixture-banner" role="note">TEST FIXTURE BUILD · fictional feed data for layout tests, never published</p>}
     <header class="site-header" data-header>
-      <a class="site-header__brand" href="#top" aria-label="Hype Creek, back to top">
+      <a class="site-header__brand" href={page === 'home' ? '#top' : base} aria-label={page === 'home' ? 'Hype Creek, back to top' : 'Hype Creek, home'}>
         <img src={`${base}media/wordmark-640.webp`} alt="" width="640" height="334" />
       </a>
       <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>
         <ul role="list">
-          {nav.map((n) => <li><a href={`#${n.id}`} data-nav-link>{n.label}</a></li>)}
+          {nav.map((n) => n.id
+            ? <li><a href={`${home}#${n.id}`} data-nav-link>{n.label}</a></li>
+            : <li><a href={`${base}${n.href}`} data-nav-link aria-current={page === 'media' && n.href === 'media/' ? 'page' : undefined}>{n.label}</a></li>)}
         </ul>
       </nav>
       <div class="site-header__actions">
-        <a class="btn btn--sm" href="#book">Book</a>
+        <a class="btn btn--sm" href={`${home}#book`}>Book</a>
         <button class="site-header__menu" type="button" aria-controls="site-nav" aria-expanded="false" data-menu>
           <Icon name="menu" class="i-open" /><Icon name="close" class="i-close" />
           <span class="sr-only" data-menu-label>Open menu</span>
@@ -85,7 +92,8 @@ const ld = {
   .site-nav { margin-left: auto; }
   .site-nav ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); list-style: none; margin: 0; padding: 0; }
   .site-nav a { font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.09em; text-decoration: none; color: var(--ink-2); padding: 0.75rem 0; display: inline-block; border-bottom: 1.5px solid transparent; }
-  .site-nav a:hover, .site-nav a[aria-current='true'] { color: var(--ink); border-bottom-color: var(--light); }
+  .site-nav a:hover, .site-nav a[aria-current='true'], .site-nav a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--light); }
+  .fixture-banner { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; margin: 0; max-width: none; padding: 0.4rem 1rem; background: var(--warm); color: var(--night); font: 700 var(--step--1)/1.2 var(--text); text-align: center; letter-spacing: 0.06em; text-transform: uppercase; }
   .site-header__actions { display: flex; gap: 0.5rem; align-items: center; }
   :global(.btn.btn--sm) { min-height: 2.6rem; padding: 0.5rem 1rem; font-size: 1rem; }
   .site-header__menu { display: none; width: 2.75rem; height: 2.75rem; place-items: center; background: transparent; color: var(--ink); border: 1px solid var(--line-strong); cursor: pointer; }

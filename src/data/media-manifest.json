@@ -95,7 +95,7 @@
   ]
  },
  "live-bass": {
-  "source": "band-supplied photo (01-stage-bass.jpg)",
+  "source": "band-supplied photo (live-bass)",
   "w": 720,
   "h": 1086,
   "files": [
@@ -112,7 +112,7 @@
   ]
  },
  "live-drums": {
-  "source": "band-supplied photo (02-drummer-live.jpg)",
+  "source": "band-supplied photo (live-drums)",
   "w": 2048,
   "h": 1536,
   "files": [
@@ -134,7 +134,7 @@
   ]
  },
  "stage-mono": {
-  "source": "band-supplied photo (03-band-monochrome.jpg)",
+  "source": "band-supplied photo (stage-mono)",
   "w": 4000,
   "h": 1868,
   "files": [
@@ -156,7 +156,7 @@
   ]
  },
  "stage-blue-wide": {
-  "source": "band-supplied photo (04-band-blue-stage.jpg)",
+  "source": "band-supplied photo (stage-blue-wide)",
   "w": 6660,
   "h": 4436,
   "files": [
@@ -197,6 +197,42 @@
  },
  "reel": {
   "source": "https://hypecreekband.com/wp-content/uploads/2025/03/HCwebsitereel.mp4 (media id 409)",
-  "cut": "4 x 4.5s segments at 4s, 24s, 52s, 140s; audio removed"
+  "cut": "4 x 4.5s segments at 4s, 24s, 52s, 140s; audio removed",
+  "encode": "2026-12-28: from master.mp4 (stream-copy concat of CRF 16 segments), x264 CRF 25 veryslow film; VP9 CRF 38"
+ },
+ "logo-spacex": {
+  "source": "old hypecreekband.com upload (spacex2.jpg), keyed to white",
+  "w": 520,
+  "h": 64,
+  "file": "logos/spacex.webp",
+  "bytes": 8064
+ },
+ "logo-morgan-stanley": {
+  "source": "old hypecreekband.com upload (morgan-stan.png), keyed to white",
+  "w": 234,
+  "h": 160,
+  "file": "logos/morgan-stanley.webp",
+  "bytes": 8448
+ },
+ "logo-taco-bell": {
+  "source": "old hypecreekband.com upload (taco-bell-logo-black-and-white.webp), keyed to white",
+  "w": 110,
+  "h": 160,
+  "file": "logos/taco-bell.webp",
+  "bytes": 4822
+ },
+ "logo-barstool-sports": {
+  "source": "old hypecreekband.com upload (Barstool-Sports-Logo.png), keyed to white",
+  "w": 515,
+  "h": 160,
+  "file": "logos/barstool-sports.webp",
+  "bytes": 13932
+ },
+ "logo-stallion-express": {
+  "source": "old hypecreekband.com upload (stallion.png), keyed to white",
+  "w": 465,
+  "h": 160,
+  "file": "logos/stallion-express.webp",
+  "bytes": 15340
  }
 }

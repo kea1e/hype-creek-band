@@ -5,16 +5,21 @@ import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 import ShowsCalendar from '../components/ShowsCalendar.astro';
 import InstagramFeed from '../components/InstagramFeed.astro';
-import { billing, rooms, reels, contact, socials, mailto } from '../data/site';
+import LogoCarousel from '../components/LogoCarousel.astro';
+import BandSphere from '../components/BandSphere.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { billing, rooms, reels, contact, songRequests } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const watchReels = reels;
-const year = 2026;
 ---
 <Base
   title="Hype Creek · Nashville Party Band for Weddings and Events"
   description="Hype Creek is a Nashville party band: a live jukebox of pop, pop-punk, rock, country, R&B and funk for weddings, corporate events and venues."
 >
   <ScrollExpansionHero />
+
+  <!-- Played for: company and venue marks, directly under the hero -->
+  <LogoCarousel />
 
   <!-- The show: Live Jukebox -->
   <section class="section show" id="show" aria-labelledby="show-h">
@@ -27,6 +32,9 @@ const year = 2026;
           {billing.map((b, i) => (
             <span class={`billing__item s${b.size}`}>{b.name}{i < billing.length - 1 && <span class="billing__sep" aria-hidden="true"> / </span>}</span>
           ))}
+        </p>
+        <p class="show__request">
+          <a class="btn btn--ghost" href={songRequests} target="_blank" rel="noopener">Request a song <Icon name="external" /><span class="sr-only"> (Requestin, opens in a new tab)</span></a>
         </p>
       </div>
       <div class="show__media">
@@ -65,7 +73,6 @@ const year = 2026;
               </ul>
               <div class="btn-row">
                 <a class="btn" href="#book">Book for {r.name.toLowerCase()}</a>
-                <a class="btn btn--ghost" href={mailto(r.subject)}><Icon name="mail" /> Email us</a>
               </div>
             </div>
           </div>
@@ -85,6 +92,9 @@ const year = 2026;
       </div>
     </div>
   </section>
+
+  <!-- Band photo sphere: opt-in 3D, nothing heavy loads before the click -->
+  <BandSphere />
 
   <!-- Watch -->
   <section class="section watch" id="watch" aria-labelledby="watch-h">
@@ -142,53 +152,24 @@ const year = 2026;
     </div>
   </section>
 
-  <!-- Book: house lights up -->
+  <!-- Book: house lights up. Form only: no public email or phone. -->
   <section class="section book" id="book" aria-labelledby="book-h">
     <div class="wrap book__grid">
-      <div>
-        <h2 id="book-h" class="book__title">Get hype.</h2>
-        <p class="book__lede">Ready to book Hype Creek for your next event? Send the date, the venue and the crowd, and we’ll take it from there.</p>
+      <h2 id="book-h" class="book__title">Get hype.</h2>
+      <div class="book__go">
+        <a class="btn btn--night book__cta" href={contact.bookingForm} target="_blank" rel="noopener">Open the booking form <Icon name="external" /><span class="sr-only"> (Google Forms, opens in a new tab)</span></a>
       </div>
-      <ul class="book__ways" role="list">
-        <li>
-          <span class="label">Booking form</span>
-          <a class="btn btn--night" href={contact.bookingForm} target="_blank" rel="noopener">Open the booking form <Icon name="external" /><span class="sr-only"> (Google Forms, opens in a new tab)</span></a>
-        </li>
-        <li>
-          <span class="label">Email</span>
-          <div>
-            <a class="book__big" href={mailto('Booking inquiry')}>{contact.email}</a>
-            <p class="book__quick">Start an email about a{' '}<a href={mailto('Wedding inquiry')}>wedding</a>,{' '}<a href={mailto('Corporate event inquiry')}>corporate event</a>{' '}or{' '}<a href={mailto('Venue booking inquiry')}>venue booking</a>.</p>
-          </div>
-        </li>
-        <li>
-          <span class="label">Phone</span>
-          <a class="book__big" href={contact.phoneHref}>{contact.phoneDisplay}</a>
-        </li>
-      </ul>
-      <p class="book__note">Review demo: the booking form button opens the band’s current Google form. This demo adds no new form and stores nothing.</p>
     </div>
   </section>
 
-  <footer class="footer" slot="footer">
-    <div class="wrap footer__grid">
-      <img class="footer__mark" src={`${base}media/wordmark-640.webp`} alt="Hype Creek" width="640" height="334" loading="lazy" />
-      <ul class="footer__social" role="list">
-        {socials.map((s) => <li><a href={s.href} target="_blank" rel="noopener">{s.name}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
-      </ul>
-      <div class="footer__legal">
-        <p>© {year} Hype Creek, LLC. All rights reserved. Hype Creek Band is a trademark of Hype Creek, LLC.</p>
-        <p>Wedding photography: Noveli Photography. Footage and photos: Hype Creek.</p>
-        <p>Review demo, not the live hypecreekband.com. Content awaits band approval.</p>
-      </div>
-    </div>
-  </footer>
+  <SiteFooter slot="footer" />
 </Base>
 
 <style>
   /* Show */
   .show__grid { display: grid; gap: clamp(2.5rem, 6vw, 5rem); grid-template-columns: 1fr; align-items: center; }
   .show__body { color: var(--ink-2); margin: 1.5rem 0 0; }
+  .show__request { margin: 1.75rem 0 0; }
   /* Each genre is its own flex item so mixed sizes share a baseline per row without
      tight inline line boxes colliding; the separator travels with the genre before it. */
   .billing {
@@ -253,30 +234,12 @@ const year = 2026;
   .book :focus-visible { outline-color: var(--night); }
   .book__grid { display: grid; gap: clamp(2rem, 5vw, 4rem); }
   .book__title { font-size: clamp(4.5rem, 2rem + 11vw, 11rem); line-height: 0.82; }
-  .book__lede { font-size: var(--step-1); line-height: 1.4; max-width: 34ch; margin: 1.5rem 0 0; }
-  .book__ways { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgb(12 7 9 / 0.35); }
-  .book__ways > li { display: grid; gap: 0.6rem; padding: 1.35rem 0; border-bottom: 1.5px solid rgb(12 7 9 / 0.35); align-items: center; }
-  .book__ways .label { color: rgb(12 7 9 / 0.78); }
-  .book__big { font: 800 var(--step-2)/1 var(--display); text-transform: uppercase; text-decoration: none; overflow-wrap: anywhere; }
-  .book__big:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .book__quick { margin: 0.6rem 0 0; }
-  .book__quick a { font-weight: 650; text-decoration-thickness: 1.5px; }
-  .book__note { font-size: var(--step--1); margin: 0; max-width: 60ch; color: rgb(12 7 9 / 0.8); }
+  .book__go { display: grid; gap: 1.75rem; justify-items: start; }
+  .book__cta { min-height: 3.5rem; padding-inline: 1.6rem; font-size: var(--step-1); }
   :global(.btn.btn--night) { --b: var(--night); color: var(--light); }
   :global(.btn.btn--night:hover) { background: var(--ink); border-color: var(--ink); color: var(--night); }
   @media (min-width: 64rem) {
     .book__grid { grid-template-columns: 1fr 1fr; align-items: end; }
-    .book__ways > li { grid-template-columns: 9rem 1fr; }
-    .book__note { grid-column: 1 / -1; }
   }
 
-  /* Footer */
-  .footer { padding-block: 3.5rem 2.5rem; border-top: 1px solid var(--line); }
-  .footer__grid { display: grid; gap: 2rem; }
-  .footer__mark { width: 9rem; height: auto; }
-  .footer__social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-  .footer__social a { font: 650 var(--step--1)/1 var(--text); text-transform: uppercase; letter-spacing: 0.09em; text-decoration: none; padding: 0.6rem 0; display: inline-block; }
-  .footer__social a:hover { color: var(--light-ink); }
-  .footer__legal p { margin: 0 0 0.35rem; color: var(--ink-3); font-size: var(--step--1); }
-  @media (min-width: 64rem) { .footer__grid { grid-template-columns: auto 1fr auto; align-items: center; } .footer__legal { grid-column: 1 / -1; } }
 </style>
